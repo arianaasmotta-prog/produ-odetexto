@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atenção em Foco — Jogo de Cartas</title>
+<style>
+  :root{
+    --bg1:#eef2ff;
+    --bg2:#fdf2f8;
+    --primary:#4f46e5;
+    --primary-dark:#3730a3;
+    --accent:#f97316;
+    --accent2:#0891b2;
+    --ok:#16a34a;
+    --err:#dc2626;
+    --card-bg:#ffffff;
+    --text:#1e1b2e;
+    --muted:#6b6480;
+    --radius:20px;
+    --shadow:0 10px 30px rgba(79,70,229,.15);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    min-height:100vh;
+    color:var(--text);
+    display:flex;
+    justify-content:center;
+    padding:24px 12px 60px;
+  }
+  #app{
+    width:100%;
+    max-width:920px;
+  }
+  header{
+    text-align:center;
+    margin-bottom:18px;
+  }
+  header h1{
+    font-size:clamp(1.6rem,4vw,2.4rem);
+    margin:0 0 4px;
+    color:var(--primary-dark);
+    letter-spacing:-0.5px;
+  }
+  header p.subtitle{
+    margin:0;
+    color:var(--muted);
+    font-size:.95rem;
+  }
+  .panel{
+    background:rgba(255,255,255,.75);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:28px;
+    backdrop-filter:blur(6px);
+  }
+  .hidden{display:none !important;}
+
+  /* ---------- MENU ---------- */
+  .menu-section{margin-bottom:22px;}
+  .menu-section h2{
+    font-size:1.05rem;
+    margin:0 0 10px;
+    color:var(--primary-dark);
+  }
+  .option-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:12px;
+  }
+  .option-card{
+    border:2px solid #e0e0f5;
+    background:#fff;
+    border-radius:14px;
+    padding:14px;
+    cursor:pointer;
+    text-align:left;
+    transition:.15s;
+    font-family:inherit;
+  }
+  .option-card:hover{border-color:var(--primary);transform:translateY(-2px);}
+  .option-card.selected{
+    border-color:var(--primary);
+    background:linear-gradient(135deg,#eef2ff,#fff);
+    box-shadow:0 4px 14px rgba(79,70,229,.2);
+  }
+  .option-card strong{display:block;font-size:.95rem;margin-bottom:3px;color:var(--text);}
+  .option-card span{font-size:.8rem;color:var(--muted);}
+  .primary-btn{
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    padding:14px 28px;
+    border-radius:14px;
+    font-size:1rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:.15s;
+    box-shadow:0 6px 16px rgba(79,70,229,.35);
+  }
+  .primary-btn:hover{background:var(--primary-dark);transform:translateY(-1px);}
+  .ghost-btn{
+    background:transparent;
+    border:2px solid #dcdcf0;
+    color:var(--primary-dark);
+    padding:10px 20px;
+    border-radius:12px;
+    font-size:.9rem;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .ghost-btn:hover{border-color:var(--primary);}
+  .menu-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:10px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  /* ---------- INFO ---------- */
+  #screen-info h2{color:var(--primary-dark);margin-top:0;}
+  #screen-info h3{color:var(--accent2);margin-bottom:6px;font-size:1rem;}
+  #screen-info p, #screen-info li{color:var(--text);font-size:.92rem;line-height:1.55;}
+  #screen-info ul{margin:0 0 16px;padding-left:20px;}
+  .skill-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+  .skill-tag{
+    background:#eef2ff;
+    color:var(--primary-dark);
+    font-size:.78rem;
+    font-weight:600;
+    padding:6px 12px;
+    border-radius:999px;
+  }
+  .note-box{
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    border-radius:12px;
+    padding:12px 16px;
+    font-size:.85rem;
+    color:#7c2d12;
+    margin-top:6px;
+  }
+
+  /* ---------- GAME ---------- */
+  #screen-game .hud{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .hud-item{
+    background:#fff;
+    border-radius:12px;
+    padding:8px 14px;
+    font-size:.85rem;
+    font-weight:600;
+    color:var(--primary-dark);
+    box-shadow:0 2px 8px rgba(0,0,0,.06);
+  }
+  .hud-item small{display:block;color:var(--muted);font-weight:500;font-size:.7rem;}
+
+  .table{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:36px;
+    flex-wrap:wrap;
+    margin:10px 0 6px;
+  }
+  .zone{display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .zone-label{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+
+  .card{
+    position:relative;
+    width:220px;
+    height:220px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#ffffff,#f4f4fb);
+    border:6px solid #fff;
+    box-shadow:0 8px 24px rgba(30,27,46,.18), inset 0 0 0 2px #ececf7;
+    flex-shrink:0;
+    transition:box-shadow .15s, transform .1s;
+  }
+  .card.central{border-color:#fde68a;box-shadow:0 8px 26px rgba(217,119,6,.28), inset 0 0 0 2px #fde68a;}
+  .card.shake{animation:shake .4s;}
+  .card.correct-flash{animation:pulseGreen .5s;}
+  @keyframes shake{
+    10%,90%{transform:translateX(-2px);}
+    20%,80%{transform:translateX(4px);}
+    30%,50%,70%{transform:translateX(-8px);}
+    40%,60%{transform:translateX(8px);}
+  }
+  @keyframes pulseGreen{
+    0%{box-shadow:0 0 0 0 rgba(22,163,74,.6);}
+    100%{box-shadow:0 0 0 24px rgba(22,163,74,0);}
+  }
+  .symbol{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    line-height:1;
+    user-select:none;
+    cursor:default;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.15));
+  }
+  .card.clickable .symbol{cursor:pointer;}
+  .card.clickable .symbol:hover{filter:drop-shadow(0 0 6px rgba(79,70,229,.6));}
+  .card.disabled .symbol{cursor:not-allowed;opacity:.55;}
+
+  @media (max-width:640px){
+    .card{width:160px;height:160px;}
+  }
+
+  .game-footer{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-top:20px;
+  }
+  #feedback-msg{
+    text-align:center;
+    min-height:24px;
+    font-weight:700;
+    font-size:.95rem;
+    margin-top:4px;
+  }
+  #feedback-msg.ok{color:var(--ok);}
+  #feedback-msg.err{color:var(--err);}
+
+  /* ---------- RESULTS ---------- */
+  .results-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:14px;
+    margin:18px 0;
+  }
+  .stat-card{
+    background:#fff;
+    border-radius:14px;
+    padding:16px;
+    text-align:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.06);
+  }
+  .stat-card .value{font-size:1.6rem;font-weight:800;color:var(--primary);}
+  .stat-card .label{font-size:.78rem;color:var(--muted);margin-top:2px;}
+  .interpretation{
+    background:#f0fdf4;
+    border:1px solid #bbf7d0;
+    border-radius:14px;
+    padding:16px 18px;
+    font-size:.9rem;
+    color:#14532d;
+    line-height:1.6;
+    margin-bottom:18px;
+  }
+  .results-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🎯 Atenção em Foco</h1>
+    <p class="subtitle">Jogo de cartas para treino de atenção seletiva — inspirado em jogos de correspondência de símbolos</p>
+  </header>
+
+  <!-- ================= MENU ================= -->
+  <div class="panel" id="screen-menu">
+    <div class="menu-section">
+      <h2>1. Modo de jogo</h2>
+      <div class="option-grid" id="mode-options">
+        <button class="option-card selected" data-mode="solo">
+          <strong>🧍 Solo cronometrado</strong>
+          <span>Encontre o símbolo em comum o mais rápido possível. Mede tempo de reação e acurácia.</span>
+        </button>
+        <button class="option-card" data-mode="dupla">
+          <strong>👥 Dupla (mesmo dispositivo)</strong>
+          <span>Dois jogadores competem para achar primeiro o símbolo em comum com a carta central.</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <h2>2. Nível de dificuldade</h2>
+      <div class="option-grid" id="difficulty-options">
+        <button class="option-card" data-diff="facil">
+          <strong>🟢 Fácil</strong>
+          <span>4 símbolos por carta — indicado para iniciantes ou crianças menores.</span>
+        </button>
+        <button class="option-card selected" data-diff="medio">
+          <strong>🟡 Médio</strong>
+          <span>6 símbolos por carta — equilíbrio entre desafio e velocidade.</span>
+        </button>
+        <button class="option-card" data-diff="dificil">
+          <strong>🔴 Difícil</strong>
+          <span>8 símbolos por carta — exige maior rastreio visual e controle inibitório.</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <h2>3. Número de rodadas</h2>
+      <div class="option-grid" id="rounds-options">
+        <button class="option-card" data-rounds="8">
+          <strong>Curta</strong><span>8 rodadas</span>
+        </button>
+        <button class="option-card selected" data-rounds="12">
+          <strong>Padrão</strong><span>12 rodadas</span>
+        </button>
+        <button class="option-card" data-rounds="20">
+          <strong>Longa</strong><span>20 rodadas</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-actions">
+      <button class="ghost-btn" id="btn-open-info">📋 Regras e habilidades trabalhadas</button>
+      <button class="primary-btn" id="btn-start">Começar jogo ▶</button>
+    </div>
+  </div>
+
+  <!-- ================= INFO ================= -->
+  <div class="panel hidden" id="screen-info">
+    <h2>Como jogar &amp; base do jogo</h2>
+    <p>Este jogo é inspirado em jogos de cartas de correspondência de símbolos (como o clássico <em>Dobble/Spot It</em>), amplamente utilizados em contextos educacionais e psicopedagógicos para treino de atenção seletiva. O baralho é gerado matematicamente por um plano projetivo finito: entre quaisquer duas cartas do baralho existe <strong>sempre exatamente um</strong> símbolo em comum — nunca zero, nunca mais de um.</p>
+
+    <h3>Regra básica</h3>
+    <ul>
+      <li>A carta central e a carta do jogador têm exatamente um símbolo igual.</li>
+      <li>O jogador deve localizá-lo visualmente entre os distratores e clicar nele na sua própria carta, o mais rápido possível.</li>
+      <li>No modo Dupla, vence a rodada quem clicar primeiro no símbolo correto.</li>
+    </ul>
+
+    <h3>Habilidades cognitivas trabalhadas</h3>
+    <div class="skill-tags">
+      <span class="skill-tag">Atenção seletiva</span>
+      <span class="skill-tag">Rastreio/busca visual</span>
+      <span class="skill-tag">Velocidade de processamento</span>
+      <span class="skill-tag">Discriminação visual</span>
+      <span class="skill-tag">Controle inibitório</span>
+      <span class="skill-tag">Atenção sustentada</span>
+      <span class="skill-tag">Coordenação viso-motora</span>
+    </div>
+
+    <h3>Uso sugerido em contexto de intervenção</h3>
+    <ul>
+      <li>Aplicar em sessões curtas (8–12 rodadas) e comparar o tempo médio de resposta e a acurácia ao longo das semanas.</li>
+      <li>Aumentar a dificuldade progressivamente (Fácil → Médio → Difícil) conforme evolução do paciente/aluno.</li>
+      <li>Usar o modo Dupla para trabalhar também tomada de turno, tolerância à frustração e regras compartilhadas.</li>
+    </ul>
+
+    <div class="note-box">⚠️ Este é um jogo lúdico de treino/prática, não um instrumento psicométrico padronizado. Os indicadores de tempo e acurácia servem como referência qualitativa de evolução, não como diagnóstico.</div>
+
+    <div class="menu-actions" style="margin-top:18px;">
+      <button class="ghost-btn" id="btn-close-info">← Voltar ao menu</button>
+    </div>
+  </div>
+
+  <!-- ================= GAME ================= -->
+  <div class="panel hidden" id="screen-game">
+    <div class="hud">
+      <div class="hud-item"><span id="hud-round">Rodada 1/12</span><small>Progresso</small></div>
+      <div class="hud-item"><span id="hud-timer">00:00</span><small>Tempo total</small></div>
+      <div class="hud-item" id="hud-score-solo"><span id="hud-score">0 acertos · 0 erros</span><small>Desempenho</small></div>
+      <div class="hud-item hidden" id="hud-score-dupla"><span id="hud-score2">P1: 0 · P2: 0</span><small>Placar</small></div>
+      <button class="ghost-btn" id="btn-quit">✕ Encerrar</button>
+    </div>
+
+    <div class="table">
+      <div class="zone hidden" id="zone-p1">
+        <div class="zone-label">Jogador 1</div>
+        <div class="card clickable" id="card-p1"></div>
+      </div>
+      <div class="zone">
+        <div class="zone-label">Carta central</div>
+        <div class="card central" id="card-central"></div>
+      </div>
+      <div class="zone">
+        <div class="zone-label" id="zone-label-player">Sua carta</div>
+        <div class="card clickable" id="card-player"></div>
+      </div>
+    </div>
+
+    <div id="feedback-msg"></div>
+  </div>
+
+  <!-- ================= RESULTS ================= -->
+  <div class="panel hidden" id="screen-results">
+    <h2 id="results-title">Resultado da sessão</h2>
+    <div class="results-grid" id="results-grid"></div>
+    <div class="interpretation" id="results-interpretation"></div>
+    <div class="results-actions">
+      <button class="primary-btn" id="btn-play-again">🔁 Jogar novamente</button>
+      <button class="ghost-btn" id="btn-back-menu">← Trocar configurações</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Deck generation (finite projective plane, prime n) ---------------- */
+  function generateDeck(n){
+    const cards = [];
+    let card = [];
+    for(let i=0;i<=n;i++) card.push(i);
+    cards.push(card);
+    for(let i=0;i<n;i++){
+      let c=[0];
+      for(let j=0;j<n;j++) c.push(n+1+n*i+j);
+      cards.push(c);
+    }
+    for(let i=0;i<n;i++){
+      for(let j=0;j<n;j++){
+        let c=[i+1];
+        for(let k=0;k<n;k++) c.push(n+1+n*k + ((i*k+j)%n));
+        cards.push(c);
+      }
+    }
+    return cards;
+  }
+
+  const SYMBOLS = ["🍎","🍌","🍇","🍉","🍓","🍒","🍑","🍍","🥝","🥑","🌽","🥕","🍄","🌵","🌲",
+    "🌻","🌼","🌈","☀️","🌙","⭐","⚡","❄️","🔥","💧","🐶","🐱","🐭","🐰","🦊",
+    "🐻","🐼","🐨","🐯","🦁","🐸","🐵","🐔","🐧","🐦","🦄","🐢","🐬","🐳","🐙",
+    "🦋","🚗","🚲","✈️","⚓","⚽","🏀","🎈","🎲","🎯","🎸","🎺","🔔","🔑","🎁"];
+
+  const DIFFICULTY = {
+    facil:   {n:3, slots:[{x:50,y:22},{x:78,y:50},{x:50,y:78},{x:22,y:50}]},
+    medio:   {n:5, slots:[{x:50,y:15},{x:80,y:32},{x:80,y:68},{x:50,y:85},{x:20,y:68},{x:20,y:32}]},
+    dificil: {n:7, slots:[{x:50,y:12},{x:75,y:22},{x:88,y:50},{x:75,y:78},{x:50,y:88},{x:25,y:78},{x:12,y:50},{x:25,y:22}]}
+  };
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function fmtTime(sec){
+    const m = Math.floor(sec/60).toString().padStart(2,"0");
+    const s = Math.floor(sec%60).toString().padStart(2,"0");
+    return m+":"+s;
+  }
+
+  /* ---------------- State ---------------- */
+  const state = {
+    mode:"solo",
+    difficulty:"medio",
+    totalRounds:12,
+    round:0,
+    deck:[],
+    usedIndexes:[],
+    central:null,
+    hand:null,       // solo
+    handP1:null,      // dupla
+    handP2:null,
+    matchSolo:null,
+    matchP1:null,
+    matchP2:null,
+    score:0,
+    errors:0,
+    times:[],
+    scoreP1:0, scoreP2:0,
+    errorsP1:0, errorsP2:0,
+    timesP1:[], timesP2:[],
+    roundStart:0,
+    gameStart:0,
+    timerInterval:null,
+    locked:false
+  };
+
+  /* ---------------- DOM refs ---------------- */
+  const screenMenu = document.getElementById("screen-menu");
+  const screenInfo = document.getElementById("screen-info");
+  const screenGame = document.getElementById("screen-game");
+  const screenResults = document.getElementById("screen-results");
+
+  document.querySelectorAll("#mode-options .option-card").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      document.querySelectorAll("#mode-options .option-card").forEach(b=>b.classList.remove("selected"));
+      btn.classList.add("selected");
+      state.mode = btn.dataset.mode;
+    });
+  });
+  document.querySelectorAll("#difficulty-options .option-card").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      document.querySelectorAll("#difficulty-options .option-card").forEach(b=>b.classList.remove("selected"));
+      btn.classList.add("selected");
+      state.difficulty = btn.dataset.diff;
+    });
+  });
+  document.querySelectorAll("#rounds-options .option-card").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      document.querySelectorAll("#rounds-options .option-card").forEach(b=>b.classList.remove("selected"));
+      btn.classList.add("selected");
+      state.totalRounds = parseInt(btn.dataset.rounds,10);
+    });
+  });
+
+  document.getElementById("btn-open-info").addEventListener("click",()=>{
+    screenMenu.classList.add("hidden");
+    screenInfo.classList.remove("hidden");
+  });
+  document.getElementById("btn-close-info").addEventListener("click",()=>{
+    screenInfo.classList.add("hidden");
+    screenMenu.classList.remove("hidden");
+  });
+  document.getElementById("btn-quit").addEventListener("click",()=>{
+    stopTimer();
+    screenGame.classList.add("hidden");
+    screenMenu.classList.remove("hidden");
+  });
+  document.getElementById("btn-back-menu").addEventListener("click",()=>{
+    screenResults.classList.add("hidden");
+    screenMenu.classList.remove("hidden");
+  });
+  document.getElementById("btn-play-again").addEventListener("click",()=>{
+    screenResults.classList.add("hidden");
+    startGame();
+  });
+  document.getElementById("btn-start").addEventListener("click", startGame);
+
+  /* ---------------- Game flow ---------------- */
+  function startGame(){
+    const conf = DIFFICULTY[state.difficulty];
+    state.deck = generateDeck(conf.n);
+    state.round = 0;
+    state.usedIndexes = [];
+    state.score = 0; state.errors = 0; state.times = [];
+    state.scoreP1 = 0; state.scoreP2 = 0;
+    state.errorsP1 = 0; state.errorsP2 = 0;
+    state.timesP1 = []; state.timesP2 = [];
+    state.gameStart = performance.now();
+
+    document.getElementById("zone-p1").classList.toggle("hidden", state.mode!=="dupla");
+    document.getElementById("zone-label-player").textContent = state.mode==="dupla" ? "Jogador 2" : "Sua carta";
+    document.getElementById("hud-score-solo").classList.toggle("hidden", state.mode==="dupla");
+    document.getElementById("hud-score-dupla").classList.toggle("hidden", state.mode!=="dupla");
+
+    screenMenu.classList.add("hidden");
+    screenInfo.classList.add("hidden");
+    screenResults.classList.add("hidden");
+    screenGame.classList.remove("hidden");
+
+    startTimer();
+    nextRound();
+  }
+
+  function startTimer(){
+    stopTimer();
+    state.timerInterval = setInterval(()=>{
+      const elapsed = (performance.now()-state.gameStart)/1000;
+      document.getElementById("hud-timer").textContent = fmtTime(elapsed);
+    },250);
+  }
+  function stopTimer(){
+    if(state.timerInterval) clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+
+  function pickCard(excludeIdx){
+    let idx;
+    let tries=0;
+    do{
+      idx = Math.floor(Math.random()*state.deck.length);
+      tries++;
+    } while(excludeIdx.includes(idx) && tries<200);
+    return idx;
+  }
+
+  function intersect(a,b){
+    return a.find(x=>b.includes(x));
+  }
+
+  function nextRound(){
+    state.locked = false;
+    document.getElementById("feedback-msg").textContent = "";
+    document.getElementById("feedback-msg").className = "";
+
+    const centralIdx = pickCard([]);
+    let handIdx, handP1Idx, handP2Idx;
+
+    if(state.mode==="solo"){
+      handIdx = pickCard([centralIdx]);
+      state.central = state.deck[centralIdx];
+      state.hand = state.deck[handIdx];
+      state.matchSolo = intersect(state.central, state.hand);
+      renderCard("card-central", state.central, false, "central");
+      renderCard("card-player", state.hand, true, "player");
+    } else {
+      handP1Idx = pickCard([centralIdx]);
+      handP2Idx = pickCard([centralIdx, handP1Idx]);
+      state.central = state.deck[centralIdx];
+      state.handP1 = state.deck[handP1Idx];
+      state.handP2 = state.deck[handP2Idx];
+      state.matchP1 = intersect(state.central, state.handP1);
+      state.matchP2 = intersect(state.central, state.handP2);
+      renderCard("card-central", state.central, false, "central");
+      renderCard("card-p1", state.handP1, true, "p1");
+      renderCard("card-player", state.handP2, true, "p2");
+    }
+
+    state.round++;
+    document.getElementById("hud-round").textContent = "Rodada "+state.round+"/"+state.totalRounds;
+    updateScoreHud();
+    state.roundStart = performance.now();
+  }
+
+  function renderCard(elId, symbolIds, clickable, who){
+    const el = document.getElementById(elId);
+    el.innerHTML = "";
+    el.classList.toggle("clickable", clickable);
+    const conf = DIFFICULTY[state.difficulty];
+    const slots = shuffle(conf.slots);
+    const n = symbolIds.length;
+    const baseSize = elId==="card-central" ? 1 : 1;
+    symbolIds.forEach((symId,i)=>{
+      const slot = slots[i % slots.length];
+      const jitterX = (Math.random()*6-3);
+      const jitterY = (Math.random()*6-3);
+      const rot = (Math.random()*50-25);
+      const scale = 0.8 + Math.random()*0.5;
+      const div = document.createElement("div");
+      div.className = "symbol";
+      div.style.left = (slot.x+jitterX)+"%";
+      div.style.top = (slot.y+jitterY)+"%";
+      div.style.fontSize = (26*scale*baseSize)+"px";
+      div.style.transform = "translate(-50%,-50%) rotate("+rot+"deg)";
+      div.textContent = SYMBOLS[symId] || "❔";
+      div.dataset.symbol = symId;
+      if(clickable){
+        div.addEventListener("click",()=>handleClick(who, symId, elId));
+      }
+      el.appendChild(div);
+    });
+  }
+
+  function handleClick(who, symId, elId){
+    if(state.locked) return;
+    const el = document.getElementById(elId);
+
+    if(state.mode==="solo"){
+      if(symId===state.matchSolo){
+        state.locked = true;
+        const rt = (performance.now()-state.roundStart)/1000;
+        state.times.push(rt);
+        state.score++;
+        el.classList.add("correct-flash");
+        setTimeout(()=>el.classList.remove("correct-flash"),450);
+        showFeedback("✔ Correto! ("+rt.toFixed(2)+"s)", true);
+        advanceOrFinish();
+      } else {
+        state.errors++;
+        el.classList.add("shake");
+        setTimeout(()=>el.classList.remove("shake"),400);
+        showFeedback("✘ Não é esse símbolo, tente novamente", false);
+      }
+      return;
+    }
+
+    // dupla mode
+    const correctSym = who==="p1" ? state.matchP1 : state.matchP2;
+    if(symId===correctSym){
+      state.locked = true;
+      const rt = (performance.now()-state.roundStart)/1000;
+      el.classList.add("correct-flash");
+      setTimeout(()=>el.classList.remove("correct-flash"),450);
+      if(who==="p1"){ state.scoreP1++; state.timesP1.push(rt); showFeedback("✔ Jogador 1 acertou primeiro! ("+rt.toFixed(2)+"s)", true); }
+      else { state.scoreP2++; state.timesP2.push(rt); showFeedback("✔ Jogador 2 acertou primeiro! ("+rt.toFixed(2)+"s)", true); }
+      advanceOrFinish();
+    } else {
+      if(who==="p1") state.errorsP1++; else state.errorsP2++;
+      el.classList.add("shake");
+      setTimeout(()=>el.classList.remove("shake"),400);
+      showFeedback("✘ Símbolo incorreto", false);
+    }
+  }
+
+  function showFeedback(msg, ok){
+    const f = document.getElementById("feedback-msg");
+    f.textContent = msg;
+    f.className = ok ? "ok" : "err";
+  }
+
+  function updateScoreHud(){
+    document.getElementById("hud-score").textContent = state.score+" acertos · "+state.errors+" erros";
+    document.getElementById("hud-score2").textContent = "P1: "+state.scoreP1+" · P2: "+state.scoreP2;
+  }
+
+  function advanceOrFinish(){
+    updateScoreHud();
+    if(state.round>=state.totalRounds){
+      setTimeout(finishGame, 700);
+    } else {
+      setTimeout(nextRound, 700);
+    }
+  }
+
+  function finishGame(){
+    stopTimer();
+    const totalElapsed = (performance.now()-state.gameStart)/1000;
+    screenGame.classList.add("hidden");
+    screenResults.classList.remove("hidden");
+    renderResults(totalElapsed);
+  }
+
+  function avg(arr){
+    if(!arr.length) return 0;
+    return arr.reduce((a,b)=>a+b,0)/arr.length;
+  }
+
+  function renderResults(totalElapsed){
+    const grid = document.getElementById("results-grid");
+    grid.innerHTML = "";
+    const interpretation = document.getElementById("results-interpretation");
+
+    function statCard(value,label){
+      return '<div class="stat-card"><div class="value">'+value+'</div><div class="label">'+label+'</div></div>';
+    }
+
+    if(state.mode==="solo"){
+      document.getElementById("results-title").textContent = "Resultado — Modo Solo";
+      const acc = state.round>0 ? Math.round((state.score/(state.score+state.errors||1))*100) : 0;
+      const meanRt = avg(state.times);
+      grid.innerHTML =
+        statCard(state.score+"/"+state.totalRounds,"Rodadas concluídas") +
+        statCard(acc+"%","Acurácia") +
+        statCard(meanRt.toFixed(2)+"s","Tempo médio de resposta") +
+        statCard(state.errors,"Erros (cliques incorretos)") +
+        statCard(fmtTime(totalElapsed),"Tempo total da sessão");
+
+      let nota;
+      if(meanRt<=2.5 && acc>=85) nota="Excelente desempenho: velocidade de processamento e acurácia visual dentro de um padrão ágil e consistente.";
+      else if(meanRt<=4 && acc>=70) nota="Bom desempenho: tempo de resposta e acurácia adequados para a dificuldade escolhida. Pode-se progredir para o nível seguinte.";
+      else nota="Desempenho dentro do esperado para a fase de treino. Sugere-se manter o mesmo nível de dificuldade em sessões futuras e observar a evolução do tempo médio de resposta e da acurácia ao longo do tempo.";
+      interpretation.textContent = "📌 "+nota;
+
+    } else {
+      document.getElementById("results-title").textContent = "Resultado — Modo Dupla";
+      const vencedor = state.scoreP1===state.scoreP2 ? "Empate" : (state.scoreP1>state.scoreP2 ? "Jogador 1" : "Jogador 2");
+      grid.innerHTML =
+        statCard(state.scoreP1,"Pontos — Jogador 1") +
+        statCard(state.scoreP2,"Pontos — Jogador 2") +
+        statCard(avg(state.timesP1).toFixed(2)+"s","Tempo médio — J1") +
+        statCard(avg(state.timesP2).toFixed(2)+"s","Tempo médio — J2") +
+        statCard(state.errorsP1,"Erros — J1") +
+        statCard(state.errorsP2,"Erros — J2") +
+        statCard(fmtTime(totalElapsed),"Tempo total da sessão");
+      interpretation.textContent = "🏆 Vencedor da sessão: "+vencedor+". Comparar o tempo médio de resposta entre os jogadores ajuda a identificar diferenças na velocidade de processamento e no rastreio visual entre eles.";
+    }
+  }
+
+})();
+</script>
+</body>
+</html>
