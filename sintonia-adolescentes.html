@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sintonia para Adolescentes — Jogo de Telepatia Social (2 Jogadores)</title>
+<style>
+  :root{
+    --bg1:#1e1b4b;
+    --bg2:#312e81;
+    --panel:#ffffff;
+    --ink:#1e1b2e;
+    --muted:#6b6480;
+    --teamA:#4f46e5;
+    --teamA-dark:#3730a3;
+    --teamB:#e11d48;
+    --teamB-dark:#9f1239;
+    --gold:#f59e0b;
+    --radius:20px;
+    --shadow:0 12px 34px rgba(30,27,75,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(circle at 20% 0%,#4338ca 0%,var(--bg1) 45%,#0f0c29 100%);
+    min-height:100vh;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:24px 12px 60px;
+  }
+  #app{ width:100%; max-width:960px; }
+  header{ text-align:center; margin-bottom:18px; }
+  header h1{
+    font-size:clamp(1.7rem,4vw,2.5rem);
+    margin:0 0 4px;
+    color:#fff;
+    letter-spacing:-.5px;
+    text-shadow:0 4px 18px rgba(0,0,0,.35);
+  }
+  header p.subtitle{ margin:0; color:#c7d2fe; font-size:.95rem; }
+  .panel{
+    background:var(--panel);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:28px;
+  }
+  .hidden{display:none !important;}
+
+  /* ---------- MENU ---------- */
+  .menu-section{margin-bottom:22px;}
+  .menu-section h2{ font-size:1.05rem; margin:0 0 10px; color:var(--teamA-dark); }
+  .option-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .option-card{
+    border:2px solid #e0e0f5; background:#fff; border-radius:14px; padding:14px;
+    cursor:pointer; text-align:left; transition:.15s; font-family:inherit;
+  }
+  .option-card:hover{border-color:var(--teamA); transform:translateY(-2px);}
+  .option-card.selected{
+    border-color:var(--teamA); background:linear-gradient(135deg,#eef2ff,#fff);
+    box-shadow:0 4px 14px rgba(79,70,229,.2);
+  }
+  .option-card strong{display:block;font-size:.95rem;margin-bottom:3px;}
+  .option-card span{font-size:.8rem;color:var(--muted);}
+  .field-row{ display:flex; gap:14px; flex-wrap:wrap; }
+  .field{ flex:1; min-width:180px; }
+  .field label{ display:block; font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:.4px; }
+  .field input[type=text], .field input[type=number]{
+    width:100%; padding:10px 12px; border-radius:10px; border:2px solid #e0e0f5; font-size:.95rem; font-family:inherit;
+  }
+  .field input[type=text]:focus, .field input[type=number]:focus{ outline:none; border-color:var(--teamA); }
+  .check-row{ display:flex; align-items:center; gap:8px; margin-top:10px; font-size:.88rem; color:var(--ink); }
+  .cat-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; }
+  .cat-item{
+    display:flex; align-items:center; gap:8px; background:#f8f8fd; border:2px solid #ececf7;
+    border-radius:12px; padding:9px 12px; cursor:pointer; font-size:.88rem;
+  }
+  .cat-item input{ width:16px; height:16px; }
+  .primary-btn{
+    background:linear-gradient(135deg,var(--teamA),#7c3aed); color:#fff; border:none; padding:14px 28px;
+    border-radius:14px; font-size:1rem; font-weight:700; cursor:pointer; transition:.15s;
+    box-shadow:0 8px 20px rgba(79,70,229,.4);
+  }
+  .primary-btn:hover{ transform:translateY(-1px); filter:brightness(1.05); }
+  .primary-btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+  .ghost-btn{
+    background:transparent; border:2px solid #dcdcf0; color:var(--teamA-dark); padding:10px 20px;
+    border-radius:12px; font-size:.9rem; cursor:pointer; font-weight:700;
+  }
+  .ghost-btn:hover{ border-color:var(--teamA); }
+  .menu-actions{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:10px; }
+
+  /* ---------- INFO ---------- */
+  #screen-info h2{ color:var(--teamA-dark); margin-top:0; }
+  #screen-info h3{ color:#be185d; margin-bottom:6px; font-size:1rem; }
+  #screen-info p, #screen-info li{ color:var(--ink); font-size:.92rem; line-height:1.55; }
+  #screen-info ul{ margin:0 0 16px; padding-left:20px; }
+  .skill-tags{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 18px; }
+  .skill-tag{ background:#eef2ff; color:var(--teamA-dark); font-size:.78rem; font-weight:700; padding:6px 12px; border-radius:999px; }
+  .note-box{ background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:12px 16px; font-size:.85rem; color:#7c2d12; margin-top:6px; }
+  .tip-box{ background:#eef2ff; border:1px solid #c7d2fe; border-radius:12px; padding:12px 16px; font-size:.85rem; color:#3730a3; margin-top:10px; }
+
+  /* ---------- GAME ---------- */
+  .hud{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+  .score-chip{
+    display:flex; align-items:center; gap:8px; background:#f8f8fd; border-radius:14px; padding:8px 16px;
+    font-weight:800; font-size:1.05rem; border:2px solid transparent; transition:.2s;
+  }
+  .score-chip .dot{ width:10px; height:10px; border-radius:50%; }
+  .score-chip.active{ box-shadow:0 4px 14px rgba(0,0,0,.15); transform:translateY(-1px); }
+  .hud-mid{ font-size:.8rem; color:var(--muted); font-weight:700; text-align:center; }
+
+  .card-panel{
+    text-align:center; background:linear-gradient(135deg,#312e81,#1e1b4b); color:#fff; border-radius:18px;
+    padding:18px 20px; margin-bottom:18px;
+  }
+  .card-cat-tag{
+    display:inline-block; background:rgba(255,255,255,.15); font-size:.72rem; font-weight:700; letter-spacing:.6px;
+    text-transform:uppercase; padding:4px 12px; border-radius:999px; margin-bottom:10px; color:#c7d2fe;
+  }
+  .concept-row{ display:flex; align-items:center; justify-content:center; gap:18px; flex-wrap:wrap; }
+  .concept{ font-size:clamp(1.1rem,3vw,1.5rem); font-weight:800; }
+  .concept.left{ color:#a5b4fc; }
+  .concept.right{ color:#fda4af; }
+  .concept-vs{ font-size:.85rem; color:#9ca3d4; }
+
+  .dial-wrap{ display:flex; flex-direction:column; align-items:center; margin-bottom:16px; }
+  .dial-labels{ display:flex; justify-content:space-between; width:100%; max-width:440px; margin-top:2px; padding:0 6px; }
+  .dial-labels span{ font-size:.78rem; font-weight:700; color:var(--muted); max-width:150px; }
+  .dial-labels .l{ text-align:left; color:var(--teamA-dark); }
+  .dial-labels .r{ text-align:right; color:var(--teamB-dark); }
+  svg#dial{ width:100%; max-width:440px; touch-action:none; }
+  svg#dial.interactive{ cursor:grab; }
+  svg#dial.interactive:active{ cursor:grabbing; }
+
+  .legend{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:6px; font-size:.72rem; color:var(--muted); }
+  .legend span{ display:inline-flex; align-items:center; gap:4px; }
+  .legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+
+  .phase-panel{ text-align:center; }
+  .phase-instruction{ font-size:.95rem; color:var(--ink); margin-bottom:14px; line-height:1.5; }
+  .phase-instruction strong{ color:var(--teamA-dark); }
+  .phase-buttons{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+
+  #feedback-box{
+    margin-top:16px; padding:16px; border-radius:14px; background:#f0fdf4; border:1px solid #bbf7d0;
+    font-size:.92rem; color:#14532d; line-height:1.6; text-align:left;
+  }
+  #feedback-box .result-line{ margin-bottom:4px; }
+  #feedback-box .catchup{ color:#9a3412; font-weight:700; margin-top:6px; }
+
+  /* ---------- RESULTS ---------- */
+  .results-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin:18px 0; }
+  .stat-card{ background:#fff; border-radius:14px; padding:18px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,.06); border:2px solid #ececf7; }
+  .stat-card.winner{ border-color:var(--gold); background:linear-gradient(135deg,#fffbeb,#fff); }
+  .stat-card .value{ font-size:1.7rem; font-weight:800; color:var(--teamA-dark); }
+  .stat-card .label{ font-size:.8rem; color:var(--muted); margin-top:2px; }
+  .winner-banner{ text-align:center; font-size:1.3rem; font-weight:800; color:var(--teamA-dark); margin-bottom:6px; }
+  .results-actions{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:18px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>📡 Em Sintonia</h1>
+    <p class="subtitle">Jogo de telepatia social para 2 jogadores — inspirado em Wavelength/Sintonia</p>
+  </header>
+
+  <!-- ================= MENU ================= -->
+  <div class="panel" id="screen-menu">
+    <div class="menu-section">
+      <h2>1. Jogadores</h2>
+      <div class="field-row">
+        <div class="field">
+          <label>Nome do Jogador 1</label>
+          <input type="text" id="teamAName" value="Jogador 1" maxlength="24">
+        </div>
+        <div class="field">
+          <label>Nome do Jogador 2</label>
+          <input type="text" id="teamBName" value="Jogador 2" maxlength="24">
+        </div>
+      </div>
+      <label class="check-row"><input type="checkbox" id="advantageRule" checked> Aplicar regra de vantagem oficial (Jogador 2 começa com 1 ponto, pois joga por último a cada dupla de rodadas)</label>
+    </div>
+
+    <div class="menu-section">
+      <h2>2. Pontuação para vencer</h2>
+      <div class="field" style="max-width:160px;">
+        <input type="number" id="winScore" value="10" min="4" max="30">
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <h2>3. Categorias de cartas</h2>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+
+    <div class="menu-actions">
+      <button class="ghost-btn" id="btn-open-info">📋 Regras e habilidades trabalhadas</button>
+      <button class="primary-btn" id="btn-start">Começar jogo ▶</button>
+    </div>
+  </div>
+
+  <!-- ================= INFO ================= -->
+  <div class="panel hidden" id="screen-info">
+    <h2>Como jogar &amp; base do jogo (versão para 2 jogadores)</h2>
+    <p>Esta versão digital é inspirada no jogo <em>Sintonia</em> (internacionalmente <em>Wavelength</em>), originalmente pensado para equipes. Aqui a mecânica foi <strong>adaptada para exatamente 2 jogadores</strong>, um contra o outro: a cada rodada, um jogador é o <strong>Vidente</strong> e vê a posição secreta de um alvo em um espectro entre dois conceitos opostos (ex.: "Frio — Quente"); o outro é o <strong>Adivinho</strong>, que tenta ler a mente do Vidente e acertar essa posição.</p>
+
+    <h3>Sequência de uma rodada</h3>
+    <ul>
+      <li><strong>Fase do Vidente:</strong> o jogador da vez revela o alvo sozinho — o outro jogador deve desviar o olhar — pensa em uma dica dentro do espectro do cartão e a diz em voz alta.</li>
+      <li><strong>Fase do Adivinho:</strong> o alvo é escondido; o outro jogador arrasta o ponteiro sozinho até a posição que acredita ser o alvo, com base apenas na dica ouvida.</li>
+      <li><strong>Revelação:</strong> o alvo é mostrado e o Adivinho marca de 0 a 4 pontos, conforme a distância real entre o ponteiro e o alvo.</li>
+      <li><strong>Regra de virada:</strong> se o Adivinho marcar o máximo (4 pontos) e ainda assim continuar atrás no placar, os papéis <em>não</em> se invertem — ele continua como Adivinho na rodada seguinte, com nova chance de virar o jogo.</li>
+    </ul>
+
+    <div class="note-box">🔄 Adaptação em relação ao jogo original: no jogo físico, depois que a equipe do Vidente marca sua posição, uma <strong>segunda equipe</strong> — que não ouviu a dica — arrisca um palpite extra sobre se o alvo está mais à esquerda ou à direita, ganhando 1 ponto bônus. Com apenas 2 jogadores não há essa terceira perspectiva independente disponível (o único outro jogador já é o próprio Adivinho), então essa fase de bônus foi removida nesta versão para manter o jogo justo e coerente. Toda a pontuação de cada rodada está concentrada nos 0 a 4 pontos do Adivinho.</div>
+
+    <h3>Dicas para o Vidente</h3>
+    <div class="tip-box">Dê uma dica curta (uma palavra ou frase breve) que represente um ponto específico entre os dois conceitos — nunca use números ou porcentagens. Depois de dar a dica, o Vidente não pode mais falar nem dar pistas com o rosto ou o corpo até a revelação.</div>
+
+    <h3>Habilidades cognitivas e sociais trabalhadas</h3>
+    <div class="skill-tags">
+      <span class="skill-tag">Teoria da mente / tomada de perspectiva</span>
+      <span class="skill-tag">Empatia cognitiva</span>
+      <span class="skill-tag">Comunicação e argumentação</span>
+      <span class="skill-tag">Pensamento abstrato e categorização em escala</span>
+      <span class="skill-tag">Flexibilidade cognitiva</span>
+      <span class="skill-tag">Tolerância à ambiguidade</span>
+      <span class="skill-tag">Vínculo e escuta ativa entre dupla</span>
+    </div>
+
+    <h3>Uso sugerido em contexto de intervenção</h3>
+    <ul>
+      <li>Formato ideal para <strong>sessões individuais (1:1)</strong> entre profissional e paciente, ou entre pais e filhos: cada rodada testa diretamente a sintonia comunicativa entre os dois.</li>
+      <li>Ótimo para trabalhar leitura de intenção, comunicação indireta e aceitação de que existem várias respostas "corretas" possíveis dentro de uma faixa.</li>
+      <li>Ajuste a pontuação-alvo para sessões mais curtas ou mais longas conforme o tempo disponível.</li>
+    </ul>
+
+    <div class="note-box">⚠️ Como o jogo depende de uma etapa "secreta" (o alvo só deve ser visto pelo Vidente), é importante combinar antes que o Adivinho desvie o olhar da tela durante a fase de revelação do alvo — a aplicação avisa quando isso acontece, mas depende da confiança entre os dois jogadores, como no jogo físico.</div>
+
+    <div class="menu-actions" style="margin-top:18px;">
+      <button class="ghost-btn" id="btn-close-info">← Voltar ao menu</button>
+    </div>
+  </div>
+
+  <!-- ================= GAME ================= -->
+  <div class="panel hidden" id="screen-game">
+    <div class="hud">
+      <div class="score-chip" id="chipA"><span class="dot" style="background:var(--teamA)"></span><span id="chipAName">Jogador 1</span>: <span id="scoreA">0</span></div>
+      <div class="hud-mid" id="roundCounter">Rodada 1</div>
+      <div class="score-chip" id="chipB"><span class="dot" style="background:var(--teamB)"></span><span id="chipBName">Jogador 2</span>: <span id="scoreB">0</span></div>
+    </div>
+
+    <div class="card-panel">
+      <span class="card-cat-tag" id="cardCat">Categoria</span>
+      <div class="concept-row">
+        <span class="concept left" id="conceptLeft">FRIO</span>
+        <span class="concept-vs">×</span>
+        <span class="concept right" id="conceptRight">QUENTE</span>
+      </div>
+    </div>
+
+    <div class="dial-wrap">
+      <svg id="dial" viewBox="0 0 400 240"></svg>
+      <div class="dial-labels">
+        <span class="l" id="dialLabelLeft">FRIO</span>
+        <span class="r" id="dialLabelRight">QUENTE</span>
+      </div>
+      <div class="legend hidden" id="legend">
+        <span><i style="background:#ea580c"></i> 4 pontos</span>
+        <span><i style="background:#fbbf24"></i> 3 pontos</span>
+        <span><i style="background:#fde68a"></i> 2 pontos</span>
+      </div>
+    </div>
+
+    <div class="phase-panel">
+      <div class="phase-instruction" id="phaseInstruction"></div>
+      <div class="phase-buttons" id="phaseButtons"></div>
+      <div id="feedback-box" class="hidden"></div>
+    </div>
+
+    <div class="menu-actions" style="margin-top:20px;">
+      <button class="ghost-btn" id="btn-quit-game">✕ Encerrar partida</button>
+      <span></span>
+    </div>
+  </div>
+
+  <!-- ================= RESULTS ================= -->
+  <div class="panel hidden" id="screen-results">
+    <div class="winner-banner" id="winnerBanner">🏆 Resultado</div>
+    <div class="results-grid" id="resultsGrid"></div>
+    <div class="results-actions">
+      <button class="primary-btn" id="btn-play-again">🔁 Jogar novamente</button>
+      <button class="ghost-btn" id="btn-back-menu">← Trocar configurações</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Card data ---------------- */
+  const CATEGORIES = [
+    {key:"cotidiano", label:"Cotidiano e Escalas"},
+    {key:"emocoes", label:"Emoções e Personalidade"},
+    {key:"comida", label:"Comida e Bebida"},
+    {key:"cultura", label:"Cultura e Entretenimento"},
+    {key:"natureza", label:"Natureza e Atividades"},
+    {key:"escola", label:"Escola e Aprendizagem"}
+  ];
+
+  const PAIRS = [
+    {a:"Cedo",b:"Tarde",cat:"cotidiano"},
+    {a:"Barulhento",b:"Silencioso",cat:"cotidiano"},
+    {a:"Rápido",b:"Lento",cat:"cotidiano"},
+    {a:"Pesado",b:"Leve",cat:"cotidiano"},
+    {a:"Caro",b:"Barato",cat:"cotidiano"},
+    {a:"Novo",b:"Velho",cat:"cotidiano"},
+    {a:"Fácil",b:"Difícil",cat:"cotidiano"},
+    {a:"Perto",b:"Longe",cat:"cotidiano"},
+    {a:"Cheio",b:"Vazio",cat:"cotidiano"},
+    {a:"Bagunçado",b:"Organizado",cat:"cotidiano"},
+    {a:"Subestimado",b:"Superestimado",cat:"cotidiano"},
+    {a:"Pouco",b:"Muito",cat:"cotidiano"},
+    {a:"Raro",b:"Comum",cat:"cotidiano"},
+    {a:"Simples",b:"Complicado",cat:"cotidiano"},
+    {a:"Pequeno",b:"Gigante",cat:"cotidiano"},
+
+    {a:"Tímido",b:"Extrovertido",cat:"emocoes"},
+    {a:"Calmo",b:"Agitado",cat:"emocoes"},
+    {a:"Sério",b:"Engraçado",cat:"emocoes"},
+    {a:"Corajoso",b:"Medroso",cat:"emocoes"},
+    {a:"Paciente",b:"Impaciente",cat:"emocoes"},
+    {a:"Generoso",b:"Egoísta",cat:"emocoes"},
+    {a:"Otimista",b:"Pessimista",cat:"emocoes"},
+    {a:"Confiante",b:"Inseguro",cat:"emocoes"},
+    {a:"Sortudo",b:"Azarado",cat:"emocoes"},
+    {a:"Líder",b:"Seguidor",cat:"emocoes"},
+    {a:"Falante",b:"Quieto",cat:"emocoes"},
+    {a:"Planejador",b:"Espontâneo",cat:"emocoes"},
+
+    {a:"Doce",b:"Salgado",cat:"comida"},
+    {a:"Gelado",b:"Quente",cat:"comida"},
+    {a:"Saudável",b:"Nada saudável",cat:"comida"},
+    {a:"Comida do dia a dia",b:"Comida de festa",cat:"comida"},
+    {a:"Café da manhã",b:"Ceia da meia-noite",cat:"comida"},
+    {a:"Comida de criança",b:"Comida de gente grande",cat:"comida"},
+    {a:"Suave",b:"Picante",cat:"comida"},
+    {a:"Mal passado",b:"Bem passado",cat:"comida"},
+
+    {a:"Filme de terror",b:"Comédia romântica",cat:"cultura"},
+    {a:"Música clássica",b:"Música eletrônica",cat:"cultura"},
+    {a:"Livro",b:"Filme",cat:"cultura"},
+    {a:"Herói",b:"Vilão",cat:"cultura"},
+    {a:"Desenho animado",b:"Documentário",cat:"cultura"},
+    {a:"Jogo de tabuleiro",b:"Videogame",cat:"cultura"},
+    {a:"Desconhecido",b:"Famoso",cat:"cultura"},
+    {a:"Tecnologia inútil",b:"Tecnologia essencial",cat:"cultura"},
+    {a:"Antigo",b:"Futurista",cat:"cultura"},
+
+    {a:"Deserto",b:"Floresta",cat:"natureza"},
+    {a:"Montanha",b:"Praia",cat:"natureza"},
+    {a:"Cidade pequena",b:"Cidade grande",cat:"natureza"},
+    {a:"Verão",b:"Inverno",cat:"natureza"},
+    {a:"Dia",b:"Noite",cat:"natureza"},
+    {a:"Fofo",b:"Assustador",cat:"natureza"},
+    {a:"Animal de estimação",b:"Animal selvagem",cat:"natureza"},
+    {a:"Trabalho tranquilo",b:"Trabalho estressante",cat:"natureza"},
+    {a:"Esporte individual",b:"Esporte em equipe",cat:"natureza"},
+    {a:"Manhã preguiçosa",b:"Manhã produtiva",cat:"natureza"},
+
+    {a:"Matéria fácil",b:"Matéria difícil",cat:"escola"},
+    {a:"Prova",b:"Trabalho em grupo",cat:"escola"},
+    {a:"Estudar sozinho",b:"Estudar em grupo",cat:"escola"},
+    {a:"Recreio",b:"Sala de aula",cat:"escola"},
+    {a:"Aula chata",b:"Aula divertida",cat:"escola"},
+    {a:"Tarefa rápida",b:"Tarefa demorada",cat:"escola"},
+    {a:"Aprender na prática",b:"Aprender na teoria",cat:"escola"},
+    {a:"Silêncio total",b:"Trabalho em equipe",cat:"escola"}
+  ];
+
+  /* ---------------- State ----------------
+     state.activeTeam  = índice do jogador que é o VIDENTE na rodada atual
+     otherTeam(active) = índice do jogador que é o ADIVINHO na rodada atual
+     A pontuação de cada rodada (0-4) é somada ao ADIVINHO.
+  ------------------------------------------- */
+  const state = {
+    teamNames:["Jogador 1","Jogador 2"],
+    scores:[0,0],
+    winScore:10,
+    activeTeam:0,
+    round:1,
+    deck:[],
+    deckPos:0,
+    currentCard:null,
+    target:50,
+    pointerValue:50,
+    phase:"card", // card | peek | guess | reveal
+    dragging:false
+  };
+
+  /* ---------------- DOM refs ---------------- */
+  const screenMenu = document.getElementById("screen-menu");
+  const screenInfo = document.getElementById("screen-info");
+  const screenGame = document.getElementById("screen-game");
+  const screenResults = document.getElementById("screen-results");
+  const catGrid = document.getElementById("catGrid");
+  const svg = document.getElementById("dial");
+
+  CATEGORIES.forEach(c=>{
+    const label = document.createElement("label");
+    label.className = "cat-item";
+    label.innerHTML = `<input type="checkbox" value="${c.key}" checked> ${c.label}`;
+    catGrid.appendChild(label);
+  });
+
+  document.getElementById("btn-open-info").addEventListener("click",()=>{
+    screenMenu.classList.add("hidden"); screenInfo.classList.remove("hidden");
+  });
+  document.getElementById("btn-close-info").addEventListener("click",()=>{
+    screenInfo.classList.add("hidden"); screenMenu.classList.remove("hidden");
+  });
+  document.getElementById("btn-quit-game").addEventListener("click",()=>{
+    screenGame.classList.add("hidden"); screenMenu.classList.remove("hidden");
+  });
+  document.getElementById("btn-back-menu").addEventListener("click",()=>{
+    screenResults.classList.add("hidden"); screenMenu.classList.remove("hidden");
+  });
+  document.getElementById("btn-play-again").addEventListener("click",()=>{
+    screenResults.classList.add("hidden");
+    startGame();
+  });
+  document.getElementById("btn-start").addEventListener("click", startGame);
+
+  /* ---------------- Deck helpers ---------------- */
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+
+  function buildDeck(){
+    const checked = Array.from(catGrid.querySelectorAll("input:checked")).map(i=>i.value);
+    const pool = PAIRS.filter(p=>checked.includes(p.cat));
+    return shuffle(pool.length?pool:PAIRS);
+  }
+
+  function drawCard(){
+    if(state.deckPos>=state.deck.length){
+      state.deck = buildDeck();
+      state.deckPos = 0;
+    }
+    const card = state.deck[state.deckPos++];
+    if(Math.random()<0.5) return {a:card.a,b:card.b,cat:card.cat};
+    return {a:card.b,b:card.a,cat:card.cat};
+  }
+
+  function catLabel(key){
+    const c = CATEGORIES.find(c=>c.key===key);
+    return c?c.label:key;
+  }
+
+  /* ---------------- Dial geometry ---------------- */
+  const CX=200, CY=210, R_OUT=195, R_IN=140, R_NEEDLE=182, R_TARGET_OUT=210;
+
+  function polar(cx,cy,r,angleDeg){
+    const rad = angleDeg*Math.PI/180;
+    return {x:cx+r*Math.cos(rad), y:cy-r*Math.sin(rad)};
+  }
+  function valueToAngle(v){ return 180 - (v/100*180); }
+  function angleToValue(a){ return 100 - (a/180*100); }
+
+  function wedgePath(rInner,rOuter,v1,v2){
+    const angleStart = valueToAngle(Math.max(0,Math.min(100,v1)));
+    const angleEnd = valueToAngle(Math.max(0,Math.min(100,v2)));
+    const p1 = polar(CX,CY,rOuter,angleStart);
+    const p2 = polar(CX,CY,rOuter,angleEnd);
+    const p3 = polar(CX,CY,rInner,angleEnd);
+    const p4 = polar(CX,CY,rInner,angleStart);
+    const largeArc = (angleStart-angleEnd)>180?1:0;
+    return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
+  }
+
+  function svgEl(tag,attrs){
+    const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const k in attrs) el.setAttribute(k,attrs[k]);
+    return el;
+  }
+
+  function zonesFor(target){
+    return {
+      z2:[target-18,target+18],
+      z3:[target-9,target+9],
+      z4:[target-3,target+3]
+    };
+  }
+
+  function scoreForValue(value,target){
+    const d = Math.abs(value-target);
+    if(d<=3) return 4;
+    if(d<=9) return 3;
+    if(d<=18) return 2;
+    return 0;
+  }
+
+  function renderDial(){
+    svg.innerHTML = "";
+    svg.appendChild(svgEl("path",{d:wedgePath(R_IN,R_OUT,0,100), fill:"#f1f0fb", stroke:"#e0e0f5", "stroke-width":1}));
+
+    const showZones = (state.phase==="peek" || state.phase==="reveal");
+    if(showZones){
+      const z = zonesFor(state.target);
+      svg.appendChild(svgEl("path",{d:wedgePath(R_IN,R_OUT,z.z2[0],z.z2[1]), fill:"#fde68a"}));
+      svg.appendChild(svgEl("path",{d:wedgePath(R_IN,R_OUT,z.z3[0],z.z3[1]), fill:"#fbbf24"}));
+      svg.appendChild(svgEl("path",{d:wedgePath(R_IN,R_OUT,z.z4[0],z.z4[1]), fill:"#ea580c"}));
+      const ta = valueToAngle(state.target);
+      const t1 = polar(CX,CY,R_IN-8,ta);
+      const t2 = polar(CX,CY,R_TARGET_OUT,ta);
+      svg.appendChild(svgEl("line",{x1:t1.x,y1:t1.y,x2:t2.x,y2:t2.y,stroke:"#7c2d12","stroke-width":3}));
+    }
+
+    const showNeedle = (state.phase==="guess"||state.phase==="reveal");
+    if(showNeedle){
+      const pa = valueToAngle(state.pointerValue);
+      const base = polar(CX,CY,22,pa);
+      const tip = polar(CX,CY,R_NEEDLE,pa);
+      svg.appendChild(svgEl("line",{x1:base.x,y1:base.y,x2:tip.x,y2:tip.y,stroke:"#111827","stroke-width":5,"stroke-linecap":"round"}));
+      svg.appendChild(svgEl("circle",{cx:tip.x,cy:tip.y,r:9,fill:"#dc2626",stroke:"#fff","stroke-width":2}));
+      svg.appendChild(svgEl("circle",{cx:CX,cy:CY,r:14,fill:"#111827"}));
+    }
+
+    document.getElementById("legend").classList.toggle("hidden", !showZones);
+    svg.classList.toggle("interactive", state.phase==="guess");
+  }
+
+  function eventToValue(evt){
+    const rect = svg.getBoundingClientRect();
+    const scaleX = 400/rect.width;
+    const scaleY = 240/rect.height;
+    const x = (evt.clientX-rect.left)*scaleX;
+    const y = (evt.clientY-rect.top)*scaleY;
+    const dx = x-CX, dy = y-CY;
+    let angleDeg = Math.atan2(-dy,dx)*180/Math.PI;
+    if(angleDeg<0) angleDeg = (dx>=0)?0:180;
+    if(angleDeg>180) angleDeg = 180;
+    return Math.max(0,Math.min(100, angleToValue(angleDeg)));
+  }
+
+  svg.addEventListener("pointerdown",e=>{
+    if(state.phase!=="guess") return;
+    state.dragging = true;
+    svg.setPointerCapture(e.pointerId);
+    state.pointerValue = eventToValue(e);
+    renderDial();
+  });
+  svg.addEventListener("pointermove",e=>{
+    if(!state.dragging || state.phase!=="guess") return;
+    state.pointerValue = eventToValue(e);
+    renderDial();
+  });
+  svg.addEventListener("pointerup",()=>{ state.dragging = false; });
+  svg.addEventListener("pointercancel",()=>{ state.dragging=false; });
+
+  /* ---------------- Game flow ---------------- */
+  function startGame(){
+    state.teamNames = [
+      document.getElementById("teamAName").value.trim() || "Jogador 1",
+      document.getElementById("teamBName").value.trim() || "Jogador 2"
+    ];
+    const advantage = document.getElementById("advantageRule").checked;
+    state.scores = [0, advantage?1:0];
+    state.winScore = Math.max(4, parseInt(document.getElementById("winScore").value,10) || 10);
+    state.activeTeam = 0;
+    state.round = 1;
+    state.deck = buildDeck();
+    state.deckPos = 0;
+
+    document.getElementById("chipAName").textContent = state.teamNames[0];
+    document.getElementById("chipBName").textContent = state.teamNames[1];
+
+    screenMenu.classList.add("hidden");
+    screenInfo.classList.add("hidden");
+    screenResults.classList.add("hidden");
+    screenGame.classList.remove("hidden");
+
+    newRound();
+  }
+
+  function newRound(){
+    state.currentCard = drawCard();
+    state.target = Math.round(4 + Math.random()*92);
+    state.pointerValue = 50;
+    state.phase = "card";
+    updateHud();
+    updateCardPanel();
+    document.getElementById("feedback-box").classList.add("hidden");
+    renderDial();
+    renderPhase();
+  }
+
+  function updateHud(){
+    document.getElementById("scoreA").textContent = state.scores[0];
+    document.getElementById("scoreB").textContent = state.scores[1];
+    document.getElementById("roundCounter").textContent = "Rodada " + state.round;
+    document.getElementById("chipA").classList.toggle("active", state.activeTeam===0);
+    document.getElementById("chipB").classList.toggle("active", state.activeTeam===1);
+  }
+
+  function updateCardPanel(){
+    document.getElementById("cardCat").textContent = catLabel(state.currentCard.cat);
+    document.getElementById("conceptLeft").textContent = state.currentCard.a.toUpperCase();
+    document.getElementById("conceptRight").textContent = state.currentCard.b.toUpperCase();
+    document.getElementById("dialLabelLeft").textContent = state.currentCard.a;
+    document.getElementById("dialLabelRight").textContent = state.currentCard.b;
+  }
+
+  function otherTeam(i){ return i===0?1:0; }
+
+  function renderPhase(){
+    const instr = document.getElementById("phaseInstruction");
+    const btns = document.getElementById("phaseButtons");
+    btns.innerHTML = "";
+    const videnteName = state.teamNames[state.activeTeam];
+    const adivinhoName = state.teamNames[otherTeam(state.activeTeam)];
+
+    if(state.phase==="card"){
+      instr.innerHTML = `Vidente da vez: <strong>${videnteName}</strong>. Somente ${videnteName} deve olhar a tela ao tocar no botão abaixo — ${adivinhoName} deve desviar o olhar.`;
+      const b = document.createElement("button");
+      b.className = "primary-btn"; b.textContent = "👁️ Revelar alvo (só o Vidente olha)";
+      b.onclick = ()=>{ state.phase="peek"; renderDial(); renderPhase(); };
+      btns.appendChild(b);
+    }
+    else if(state.phase==="peek"){
+      instr.innerHTML = `${videnteName}: dê sua dica em voz alta agora, baseada na posição do alvo entre os dois conceitos. Quando terminar, esconda o alvo e não fale mais nada até a revelação.`;
+      const b = document.createElement("button");
+      b.className = "primary-btn"; b.textContent = "🙈 Esconder alvo e continuar";
+      b.onclick = ()=>{ state.phase="guess"; renderDial(); renderPhase(); };
+      btns.appendChild(b);
+    }
+    else if(state.phase==="guess"){
+      instr.innerHTML = `${adivinhoName}: arraste o ponteiro no espectro até o ponto que você acha que é o alvo, com base na dica de ${videnteName}, e confirme quando decidir.`;
+      const b = document.createElement("button");
+      b.className = "primary-btn"; b.textContent = "✅ Confirmar meu palpite";
+      b.onclick = ()=>{ resolveRound(); };
+      btns.appendChild(b);
+    }
+    else if(state.phase==="reveal"){
+      instr.innerHTML = `Rodada revelada! Confira o resultado abaixo.`;
+      const b = document.createElement("button");
+      b.className = "primary-btn"; b.textContent = "➡️ Próxima rodada";
+      b.onclick = ()=>{ advanceRound(); };
+      btns.appendChild(b);
+    }
+  }
+
+  let pendingSwitchTeam = true;
+
+  function resolveRound(){
+    state.phase = "reveal";
+    const adivinhoIdx = otherTeam(state.activeTeam);
+    const videnteIdx = state.activeTeam;
+    const pointsEarned = scoreForValue(state.pointerValue, state.target);
+    state.scores[adivinhoIdx] += pointsEarned;
+
+    const catchUp = (pointsEarned===4) && (state.scores[adivinhoIdx] < state.scores[videnteIdx]);
+    pendingSwitchTeam = !catchUp;
+
+    renderDial();
+    updateHud();
+    renderPhase();
+
+    const fb = document.getElementById("feedback-box");
+    fb.classList.remove("hidden");
+    fb.innerHTML =
+      `<div class="result-line">🎯 Alvo estava em <strong>${state.target}</strong>, ponteiro em <strong>${state.pointerValue}</strong> — diferença de ${Math.abs(state.target-state.pointerValue)} pontos.</div>` +
+      `<div class="result-line">⭐ ${state.teamNames[adivinhoIdx]} marcou <strong>${pointsEarned}</strong> ponto(s) por ler a mente de ${state.teamNames[videnteIdx]}.</div>` +
+      (catchUp? `<div class="catchup">🔁 Regra de virada: ${state.teamNames[adivinhoIdx]} atingiu o máximo e ainda está atrás — continua como Adivinho na próxima rodada!</div>` : "");
+  }
+
+  function advanceRound(){
+    if(checkWin()) return;
+    if(pendingSwitchTeam) state.activeTeam = otherTeam(state.activeTeam);
+    state.round++;
+    newRound();
+  }
+
+  function checkWin(){
+    if(state.scores[0] >= state.winScore || state.scores[1] >= state.winScore){
+      showResults();
+      return true;
+    }
+    return false;
+  }
+
+  function showResults(){
+    screenGame.classList.add("hidden");
+    screenResults.classList.remove("hidden");
+    const winnerIdx = state.scores[0]===state.scores[1] ? -1 : (state.scores[0]>state.scores[1]?0:1);
+    document.getElementById("winnerBanner").textContent = winnerIdx===-1
+      ? "🤝 Empate!"
+      : "🏆 " + state.teamNames[winnerIdx] + " venceu!";
+    const grid = document.getElementById("resultsGrid");
+    grid.innerHTML =
+      `<div class="stat-card ${winnerIdx===0?'winner':''}"><div class="value">${state.scores[0]}</div><div class="label">${state.teamNames[0]}</div></div>` +
+      `<div class="stat-card ${winnerIdx===1?'winner':''}"><div class="value">${state.scores[1]}</div><div class="label">${state.teamNames[1]}</div></div>` +
+      `<div class="stat-card"><div class="value">${state.round}</div><div class="label">Rodadas jogadas</div></div>`;
+  }
+
+})();
+</script>
+</body>
+</html>
