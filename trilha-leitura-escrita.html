@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trilha de Leitura e Escrita — Fluência, Compreensão e Produção</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --burgundy:#6F4A2E;
+  --burgundy-deep:#3E2A18;
+  --olive:#8A6B47;
+  --sage:#C9AD85;
+  --cream:#F6EFE3;
+  --paper:#FBF6EC;
+  --ink:#2E2419;
+  --gold:#A9793F;
+  --line:#E2D2B8;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--cream);
+  background-image:radial-gradient(circle at 1px 1px, rgba(111,74,46,0.08) 1px, transparent 0);
+  background-size:22px 22px;
+  color:var(--ink);
+  font-family:'DM Sans', sans-serif;
+  line-height:1.5;
+  padding:0 0 80px;
+}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px;}
+.hidden{display:none !important;}
+
+header.hero{padding:48px 24px 30px;text-align:center;}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--olive);font-weight:700;margin-bottom:14px;}
+h1{font-family:'Cormorant Garamond', serif;font-weight:600;font-size:clamp(30px,5vw,48px);color:var(--burgundy-deep);margin:0 0 14px;line-height:1.1;}
+h1 em{font-style:italic;color:var(--gold);}
+.hero p{max-width:600px;margin:0 auto;color:#5B5049;font-size:15.5px;}
+.hero-actions{margin-top:20px;}
+.link-btn{background:none;border:none;color:var(--burgundy);font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:'DM Sans',sans-serif;}
+
+/* INFO PANEL */
+.info-panel{max-width:900px;margin:0 auto 20px;padding:26px clamp(20px,5vw,40px);background:var(--paper);border:1px solid var(--line);border-radius:16px;}
+.info-panel h3{font-family:'Cormorant Garamond',serif;color:var(--burgundy-deep);font-size:20px;margin:0 0 8px;}
+.info-panel h4{color:var(--olive);font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;margin:18px 0 8px;}
+.info-panel p, .info-panel li{font-size:14px;color:#4A4038;line-height:1.6;}
+.info-panel ul{margin:0;padding-left:20px;}
+.skill-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.skill-tag{background:var(--cream);border:1px solid var(--line);color:var(--burgundy-deep);font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;}
+.note-box{background:#F1ECDD;border-left:3px solid var(--gold);padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;color:#5B5049;margin-top:14px;}
+
+nav.activity-nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:30px 0 8px;padding:0 24px;}
+nav.activity-nav button{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;padding:11px 20px;border-radius:10px;border:1.5px solid var(--burgundy);background:transparent;color:var(--burgundy);cursor:pointer;transition:.2s ease;}
+nav.activity-nav button.active, nav.activity-nav button:hover{background:var(--burgundy);color:var(--cream);}
+
+section.card{max-width:900px;margin:36px auto 0;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:36px clamp(20px,5vw,50px);box-shadow:0 1px 0 rgba(0,0,0,.02);display:none;}
+section.card.active{display:block;animation:fade .35s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px;}
+.card-head h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:var(--burgundy-deep);margin:0 0 6px;}
+.card-head .meta{font-size:12.5px;color:var(--olive);font-weight:700;letter-spacing:.04em;}
+.badge{flex-shrink:0;width:50px;height:50px;border-radius:50%;background:var(--sage);display:flex;align-items:center;justify-content:center;font-size:22px;}
+.goal-box{background:#F1ECDD;border-left:3px solid var(--gold);padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;color:#5B5049;margin-bottom:20px;}
+.goal-box strong{color:var(--burgundy-deep);}
+
+.row-tabs{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.level-tabs, .variant-tabs{display:flex;gap:8px;flex-wrap:wrap;}
+.level-tab{font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:700;padding:9px 15px;border-radius:999px;border:1.5px solid var(--sage);background:var(--cream);color:var(--olive);cursor:pointer;transition:.18s;display:flex;align-items:center;gap:6px;}
+.level-tab.active{background:var(--olive);border-color:var(--olive);color:var(--cream);}
+.level-tab .lvl-dot{font-size:9.5px;letter-spacing:1px;opacity:.75;}
+.variant-tab{font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:700;padding:9px 14px;border-radius:999px;border:1.5px solid var(--gold);background:var(--paper);color:var(--gold);cursor:pointer;transition:.18s;}
+.variant-tab.active{background:var(--gold);border-color:var(--gold);color:#fff;}
+
+/* PYRAMID */
+.pyramid-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0 26px;min-height:80px;}
+.pyramid-line{font-family:'Cormorant Garamond',serif;font-size:19px;text-align:center;color:var(--ink);padding:8px 18px;border-radius:8px;opacity:0;transform:translateY(8px);max-width:94%;cursor:pointer;border:1.5px dashed transparent;letter-spacing:.02em;}
+.pyramid-line.locked{opacity:1;transform:none;color:transparent;background:repeating-linear-gradient(90deg,var(--sage) 0,var(--sage) 8px,transparent 8px,transparent 14px);border-radius:6px;height:26px;width:var(--w,50%);}
+.pyramid-line.revealed{opacity:1;transform:none;background:var(--cream);border-color:var(--sage);text-transform:uppercase;}
+.pyramid-hint{text-align:center;font-size:13px;color:var(--olive);font-weight:500;margin-bottom:6px;}
+.controls-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px;}
+.btn{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;padding:11px 22px;border-radius:10px;border:none;background:var(--burgundy);color:var(--cream);cursor:pointer;transition:.2s;}
+.btn:hover{background:var(--burgundy-deep);}
+.btn.ghost{background:transparent;border:1.5px solid var(--olive);color:var(--olive);}
+.btn.ghost:hover{background:var(--olive);color:var(--cream);}
+
+/* TIMER */
+.timer-box{display:flex;align-items:center;justify-content:center;gap:18px;background:var(--burgundy-deep);color:var(--cream);border-radius:14px;padding:18px;margin:18px 0 24px;flex-wrap:wrap;}
+.timer-display{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;min-width:100px;text-align:center;}
+.timer-btns{display:flex;gap:8px;}
+.timer-btns button{background:var(--gold);border:none;color:var(--burgundy-deep);font-weight:700;padding:9px 16px;border-radius:8px;cursor:pointer;font-size:13px;}
+.timer-btns button.secondary{background:transparent;border:1.5px solid var(--sage);color:var(--cream);}
+
+.reading-text{font-family:'Cormorant Garamond',serif;font-size:20px;line-height:1.75;color:var(--ink);background:var(--cream);border-radius:12px;padding:24px 26px;border:1px solid var(--line);}
+.reading-text .word{padding:1px 2px;border-radius:3px;cursor:pointer;}
+.reading-text .word.marked{background:#EFD9A8;}
+
+.wpm-result{display:none;margin-top:16px;background:#EEE9DA;border-radius:10px;padding:16px 20px;font-size:14px;}
+.wpm-result strong{color:var(--burgundy-deep);font-size:17px;}
+
+/* QUIZ */
+.comp-text{margin-bottom:24px;}
+.comp-text p{margin:0 0 12px;}
+.comp-text p:last-child{margin-bottom:0;}
+.question{margin-bottom:24px;padding-bottom:20px;border-bottom:1px dashed var(--line);}
+.question:last-child{border-bottom:none;margin-bottom:0;}
+.question p.q-text{font-weight:700;font-size:15.5px;margin:0 0 12px;color:var(--burgundy-deep);}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{text-align:left;padding:12px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--cream);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14.5px;color:var(--ink);transition:.15s;}
+.option:hover{border-color:var(--olive);}
+.option.correct{background:#DCE6C9;border-color:var(--olive);font-weight:700;}
+.option.wrong{background:#EBD3D3;border-color:var(--burgundy);}
+.option[disabled]{cursor:default;}
+.quiz-summary{display:none;margin-top:8px;background:var(--burgundy-deep);color:var(--cream);padding:16px 20px;border-radius:10px;font-size:14.5px;}
+.prog-track{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:20px 0 6px;}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--olive),var(--gold));transition:.35s;}
+.prog-label{font-size:12.5px;color:var(--olive);font-weight:700;text-align:right;}
+
+/* PRODUCTION */
+.image-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:18px 0 22px;}
+.pic-card{background:var(--cream);border:1.5px solid var(--line);border-radius:14px;padding:18px 16px 12px;text-align:center;width:130px;}
+.pic-card .emoji{font-size:52px;line-height:1;margin-bottom:8px;}
+.pic-card .cap{font-size:12px;color:var(--olive);font-weight:700;}
+.pic-order{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;}
+textarea.writing-box{width:100%;min-height:160px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);padding:16px 18px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--ink);resize:vertical;line-height:1.6;}
+textarea.writing-box:focus{outline:none;border-color:var(--olive);}
+.counter-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;color:var(--olive);font-weight:700;}
+.example-box{display:none;margin-top:14px;background:#F1ECDD;border-radius:10px;padding:14px 18px;font-size:14px;color:#5B5049;border-left:3px solid var(--gold);}
+.example-box.open{display:block;}
+.example-box strong{color:var(--burgundy-deep);}
+
+footer{text-align:center;margin-top:60px;font-size:12.5px;color:#9A8F82;}
+
+@media (max-width:600px){.timer-box{flex-direction:column;} .row-tabs{flex-direction:column;align-items:flex-start;}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="eyebrow">Trilha Psicopedagógica</div>
+<h1>Leitura e escrita<br>em <em>quatro trilhas</em></h1>
+<p>Cada proposta de leitura tem dois textos alternativos por nível — do inicial ao avançado — organizados em torno de temas do dia a dia do adolescente: animais de estimação, games e moda. A quarta trilha convida à produção escrita a partir de imagens.</p>
+<div class="hero-actions"><button class="link-btn" id="btn-toggle-info">📋 Como usar &amp; habilidades trabalhadas</button></div>
+</header>
+
+<div class="info-panel hidden" id="infoPanel">
+  <h3>Como usar esta trilha</h3>
+  <p>O material reúne quatro atividades complementares de leitura e escrita, cada uma com três níveis de dificuldade (Iniciante, Intermediário, Avançado) associados a temas de interesse do adolescente. Nas três primeiras atividades, cada nível oferece <strong>dois textos alternativos (A e B)</strong>, permitindo repetir a prática sem repetir o conteúdo — útil para reavaliação ou para sessões consecutivas.</p>
+  <h4>1 · Texto em Pirâmide</h4>
+  <p>Treina decodificação progressiva: a cada linha revelada, uma palavra é acrescentada à frase. Trabalha rastreio visual, antecipação e leitura em voz alta sem sobrecarregar a memória de trabalho.</p>
+  <h4>2 · Leitura Cronometrada</h4>
+  <p>Mede velocidade de leitura (palavras por minuto) e permite marcar palavras com hesitação, gerando um indicador objetivo de fluência ao longo do tempo.</p>
+  <h4>3 · Compreensão Guiada</h4>
+  <p>Avalia compreensão literal e inferencial por meio de perguntas de múltipla escolha após a leitura de um pequeno texto, com feedback imediato.</p>
+  <h4>4 · Produção de Texto (a partir de imagens)</h4>
+  <p>Estimula a produção escrita em três fases progressivas: Fase 1 apresenta 1 imagem e pede uma frase; Fase 2 apresenta 2 imagens e pede um pequeno texto relacionando-as; Fase 3 apresenta 4 imagens em sequência e pede um pequeno texto narrativo. Cada fase tem dois conjuntos de imagens diferentes.</p>
+  <h4>Habilidades trabalhadas</h4>
+  <div class="skill-tags">
+    <span class="skill-tag">Decodificação e fluência leitora</span>
+    <span class="skill-tag">Velocidade de leitura (PPM)</span>
+    <span class="skill-tag">Compreensão literal e inferencial</span>
+    <span class="skill-tag">Produção textual a partir de estímulo visual</span>
+    <span class="skill-tag">Sequenciação lógico-temporal</span>
+    <span class="skill-tag">Coesão e coerência textual</span>
+    <span class="skill-tag">Vocabulário e organização de ideias</span>
+  </div>
+  <div class="note-box">💡 Sugestão de uso: aplique as atividades 1 a 3 no início da sessão para aquecer a leitura, e reserve a Produção de Texto para o momento em que o paciente já está mais confortável, já que exige maior planejamento e organização das ideias.</div>
+</div>
+
+<nav class="activity-nav">
+<button class="nav-btn active" data-target="piramide">1 · Texto em Pirâmide</button>
+<button class="nav-btn" data-target="fluencia">2 · Leitura Cronometrada</button>
+<button class="nav-btn" data-target="compreensao">3 · Compreensão Guiada</button>
+<button class="nav-btn" data-target="producao">4 · Produção de Texto</button>
+</nav>
+
+<div class="wrap">
+
+<!-- ATIVIDADE 1: PIRÂMIDE -->
+<section class="card active" id="piramide">
+  <div class="card-head">
+    <div>
+      <div class="meta">FLUÊNCIA · DECODIFICAÇÃO PROGRESSIVA</div>
+      <h2>Texto em Pirâmide</h2>
+    </div>
+    <div class="badge" id="pyramidBadge">🐾</div>
+  </div>
+  <div class="goal-box"><strong>Objetivo:</strong> ler cada linha em voz alta antes de revelar a próxima. A cada degrau, uma única palavra é acrescentada à frase — a leitura cresce sem que o texto mude do início ao fim.</div>
+
+  <div class="row-tabs">
+    <div class="level-tabs" id="pyramidTabs"></div>
+    <div class="variant-tabs" id="pyramidVariantTabs"></div>
+  </div>
+
+  <p class="pyramid-hint">Toque na linha destacada para revelar a próxima. Leia em voz alta antes de avançar.</p>
+  <div class="pyramid-wrap" id="pyramidWrap"></div>
+
+  <div class="controls-row">
+    <button class="btn" id="pyramidReset">Recomeçar pirâmide</button>
+    <button class="btn ghost" id="pyramidReveal">Revelar tudo</button>
+  </div>
+</section>
+
+<!-- ATIVIDADE 2: FLUÊNCIA CRONOMETRADA -->
+<section class="card" id="fluencia">
+  <div class="card-head">
+    <div>
+      <div class="meta">FLUÊNCIA · VELOCIDADE E PRECISÃO</div>
+      <h2>Leitura Cronometrada</h2>
+    </div>
+    <div class="badge" id="fluencyBadge">🐾</div>
+  </div>
+  <div class="goal-box"><strong>Objetivo:</strong> ler o texto em voz alta no tempo cronometrado. Ao final, marque as palavras em que houve hesitação ou troca, e calcule a velocidade de leitura.</div>
+
+  <div class="row-tabs">
+    <div class="level-tabs" id="fluencyTabs"></div>
+    <div class="variant-tabs" id="fluencyVariantTabs"></div>
+  </div>
+
+  <div class="timer-box">
+    <div class="timer-display" id="timerDisplay">00:00</div>
+    <div class="timer-btns">
+      <button id="timerStart">Iniciar</button>
+      <button id="timerStop" class="secondary">Parar</button>
+      <button id="timerReset" class="secondary">Zerar</button>
+    </div>
+  </div>
+
+  <div class="reading-text" id="fluencyText"></div>
+
+  <div class="controls-row">
+    <button class="btn ghost" id="calcWpm">Calcular palavras por minuto</button>
+  </div>
+  <div class="wpm-result" id="wpmResult"></div>
+</section>
+
+<!-- ATIVIDADE 3: COMPREENSÃO -->
+<section class="card" id="compreensao">
+  <div class="card-head">
+    <div>
+      <div class="meta">COMPREENSÃO · INTERPRETAÇÃO DE TEXTO</div>
+      <h2>Compreensão Guiada</h2>
+    </div>
+    <div class="badge" id="quizBadge">🐾</div>
+  </div>
+  <div class="goal-box"><strong>Objetivo:</strong> ler o texto com atenção e responder às perguntas, marcando a alternativa correta. É possível voltar ao texto quantas vezes forem necessárias.</div>
+
+  <div class="row-tabs">
+    <div class="level-tabs" id="quizTabs"></div>
+    <div class="variant-tabs" id="quizVariantTabs"></div>
+  </div>
+
+  <div class="reading-text comp-text" id="quizTextBox"></div>
+
+  <div id="quizArea"></div>
+
+  <div class="prog-track"><div class="prog-fill" id="quizProg"></div></div>
+  <div class="prog-label" id="quizProgLabel">0 de 3 respondidas</div>
+  <div class="quiz-summary" id="quizSummary"></div>
+</section>
+
+<!-- ATIVIDADE 4: PRODUÇÃO DE TEXTO -->
+<section class="card" id="producao">
+  <div class="card-head">
+    <div>
+      <div class="meta">PRODUÇÃO TEXTUAL · ORGANIZAÇÃO NARRATIVA A PARTIR DE IMAGENS</div>
+      <h2>Produção de Texto</h2>
+    </div>
+    <div class="badge" id="prodBadge">✍️</div>
+  </div>
+  <div class="goal-box"><strong>Objetivo:</strong> observar a(s) imagem(ns) e escrever um texto próprio no espaço abaixo. Quanto mais avançada a fase, mais imagens compõem a cena e maior é a organização textual exigida.</div>
+
+  <div class="row-tabs">
+    <div class="level-tabs" id="prodPhaseTabs"></div>
+    <div class="variant-tabs" id="prodVariantTabs"></div>
+  </div>
+
+  <p class="pyramid-hint" id="prodInstruction"></p>
+  <div class="image-row" id="prodImageRow"></div>
+
+  <textarea class="writing-box" id="prodTextarea" placeholder="Escreva aqui o seu texto..."></textarea>
+  <div class="counter-row">
+    <span id="prodCounter">0 palavras</span>
+    <button class="link-btn" id="prodExampleToggle" style="font-size:12.5px;">Ver exemplo</button>
+  </div>
+  <div class="example-box" id="prodExampleBox"></div>
+
+  <div class="controls-row">
+    <button class="btn ghost" id="prodNewSet">Trocar conjunto de imagens</button>
+    <button class="btn ghost" id="prodClear">Limpar texto</button>
+  </div>
+</section>
+
+</div>
+
+<footer>Material de apoio para práticas de leitura e escrita em contexto psicopedagógico.</footer>
+
+<script>
+// =====================================================================
+// NAV PRINCIPAL
+// =====================================================================
+const navBtns = document.querySelectorAll('.nav-btn');
+const cards = document.querySelectorAll('section.card');
+navBtns.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    navBtns.forEach(b=>b.classList.remove('active'));
+    cards.forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.target).classList.add('active');
+  });
+});
+
+document.getElementById('btn-toggle-info').addEventListener('click', ()=>{
+  document.getElementById('infoPanel').classList.toggle('hidden');
+});
+
+// =====================================================================
+// DADOS — NÍVEIS (leitura)
+// =====================================================================
+const LEVELS = [
+  {key:'iniciante', label:'Nível 1', dot:'INICIANTE', icon:'🐾', theme:'Animais de estimação'},
+  {key:'intermediario', label:'Nível 2', dot:'INTERMEDIÁRIO', icon:'🎮', theme:'Games'},
+  {key:'avancado', label:'Nível 3', dot:'AVANÇADO', icon:'✨', theme:'Moda'}
+];
+
+function buildLevelTabs(containerId, onSelect){
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  LEVELS.forEach((lvl,i)=>{
+    const b = document.createElement('button');
+    b.className = 'level-tab' + (i===0 ? ' active' : '');
+    b.innerHTML = `<span>${lvl.icon}</span> ${lvl.label} <span class="lvl-dot">· ${lvl.dot}</span>`;
+    b.addEventListener('click', ()=>{
+      el.querySelectorAll('.level-tab').forEach(t=>t.classList.remove('active'));
+      b.classList.add('active');
+      onSelect(lvl.key, lvl.icon);
+    });
+    el.appendChild(b);
+  });
+}
+
+function buildVariantTabs(containerId, onSelect){
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  ['Texto A','Texto B'].forEach((label,i)=>{
+    const b = document.createElement('button');
+    b.className = 'variant-tab' + (i===0 ? ' active' : '');
+    b.textContent = label;
+    b.addEventListener('click', ()=>{
+      el.querySelectorAll('.variant-tab').forEach(t=>t.classList.remove('active'));
+      b.classList.add('active');
+      onSelect(i);
+    });
+    el.appendChild(b);
+  });
+}
+
+// =====================================================================
+// ATIVIDADE 1 — TEXTO EM PIRÂMIDE (2 textos por nível)
+// =====================================================================
+const pyramidData = {
+  iniciante: [
+    ["O","O GATO","O GATO É","O GATO É PRETO","O GATO É PRETO E","O GATO É PRETO E DORME","O GATO É PRETO E DORME MUITO."],
+    ["A","A COBAIA","A COBAIA COME","A COBAIA COME ALFACE","A COBAIA COME ALFACE TODO","A COBAIA COME ALFACE TODO DIA."]
+  ],
+  intermediario: [
+    ["Minha","Minha irmã","Minha irmã joga","Minha irmã joga comigo","Minha irmã joga comigo depois","Minha irmã joga comigo depois da","Minha irmã joga comigo depois da escola","Minha irmã joga comigo depois da escola todos","Minha irmã joga comigo depois da escola todos os dias."],
+    ["Ontem","Ontem eu","Ontem eu passei","Ontem eu passei de","Ontem eu passei de fase","Ontem eu passei de fase depois","Ontem eu passei de fase depois de","Ontem eu passei de fase depois de tentar","Ontem eu passei de fase depois de tentar várias vezes."]
+  ],
+  avancado: [
+    ["Antes","Antes de","Antes de sair,","Antes de sair, ela","Antes de sair, ela experimenta","Antes de sair, ela experimenta várias","Antes de sair, ela experimenta várias combinações","Antes de sair, ela experimenta várias combinações de roupas","Antes de sair, ela experimenta várias combinações de roupas até","Antes de sair, ela experimenta várias combinações de roupas até se","Antes de sair, ela experimenta várias combinações de roupas até se sentir","Antes de sair, ela experimenta várias combinações de roupas até se sentir confiante."],
+    ["Nas","Nas redes","Nas redes sociais,","Nas redes sociais, muitos","Nas redes sociais, muitos adolescentes","Nas redes sociais, muitos adolescentes acompanham","Nas redes sociais, muitos adolescentes acompanham perfis","Nas redes sociais, muitos adolescentes acompanham perfis de","Nas redes sociais, muitos adolescentes acompanham perfis de moda","Nas redes sociais, muitos adolescentes acompanham perfis de moda para","Nas redes sociais, muitos adolescentes acompanham perfis de moda para se","Nas redes sociais, muitos adolescentes acompanham perfis de moda para se inspirar."]
+  ]
+};
+
+const pyramidWrap = document.getElementById('pyramidWrap');
+const pyramidBadge = document.getElementById('pyramidBadge');
+let pyramidIndex = 0;
+let currentPyramidLevel = 'iniciante';
+let currentPyramidVariant = 0;
+
+function buildPyramid(levelKey, variant){
+  currentPyramidLevel = levelKey;
+  if(typeof variant === 'number') currentPyramidVariant = variant;
+  const lines = pyramidData[levelKey][currentPyramidVariant];
+  pyramidWrap.innerHTML = '';
+  pyramidIndex = 0;
+  lines.forEach((line, i)=>{
+    const div = document.createElement('div');
+    div.className = 'pyramid-line locked';
+    const widthPct = 22 + (i * (66/(lines.length-1)));
+    div.style.setProperty('--w', widthPct+'%');
+    div.dataset.index = i;
+    div.textContent = line;
+    pyramidWrap.appendChild(div);
+  });
+  unlockNext();
+}
+
+function unlockNext(){
+  const els = pyramidWrap.querySelectorAll('.pyramid-line');
+  els.forEach(el=>el.classList.remove('next-up'));
+  if(pyramidIndex < els.length){
+    els[pyramidIndex].classList.add('next-up');
+  }
+}
+
+pyramidWrap.addEventListener('click', (e)=>{
+  const el = e.target.closest('.pyramid-line');
+  if(!el) return;
+  const i = parseInt(el.dataset.index);
+  if(i === pyramidIndex){
+    el.classList.remove('locked');
+    el.classList.add('revealed');
+    pyramidIndex++;
+    unlockNext();
+  }
+});
+
+document.getElementById('pyramidReset').addEventListener('click', ()=>buildPyramid(currentPyramidLevel, currentPyramidVariant));
+document.getElementById('pyramidReveal').addEventListener('click', ()=>{
+  pyramidWrap.querySelectorAll('.pyramid-line').forEach(el=>{
+    el.classList.remove('locked');
+    el.classList.add('revealed');
+  });
+  pyramidIndex = pyramidData[currentPyramidLevel][currentPyramidVariant].length;
+});
+
+buildLevelTabs('pyramidTabs', (levelKey, icon)=>{
+  pyramidBadge.textContent = icon;
+  buildPyramid(levelKey, currentPyramidVariant);
+});
+buildVariantTabs('pyramidVariantTabs', (variant)=>{
+  buildPyramid(currentPyramidLevel, variant);
+});
+buildPyramid('iniciante', 0);
+
+// =====================================================================
+// ATIVIDADE 2 — LEITURA CRONOMETRADA (2 textos por nível)
+// =====================================================================
+const fluencyData = {
+  iniciante: [
+    "Minha gata se chama Mel. Ela tem os olhos verdes e o pelo cinza. Todas as tardes, ela dorme em cima do sofá da sala. Gosta de brincar com um novelo de lã e de subir na janela para olhar os pássaros. À noite, ela dorme perto dos meus pés na cama.",
+    "Meu coelho se chama Café. Ele é branco com uma mancha marrom na orelha. Fica em uma gaiola grande perto da janela e adora comer cenoura e folhas verdes. Quando alguém entra no quarto, ele levanta as orelhas e fica parado, prestando atenção em cada barulho."
+  ],
+  intermediario: [
+    "Marina guarda o fone de ouvido dentro da mochila, porque já esqueceu ele em casa outras vezes e ficou sem poder jogar com os amigos durante o intervalo. Antes de abrir qualquer jogo, ela confere se já terminou a lição do dia, porque combinou com o pai que o celular só seria liberado depois disso. Nas partidas em equipe, ela prefere assumir a função de apoio, ajudando os colegas a planejar a estratégia antes de cada rodada. Quando o time perde, ela anota o que deu errado, para tentar corrigir na próxima vez.",
+    "Rafael participa de um campeonato online todo fim de semana, junto com três amigos que conheceu jogando o mesmo game há dois anos. Antes de cada partida, o grupo combina por mensagem quem vai assumir cada função dentro do time, para evitar confusão durante o jogo. Quando alguém erra uma jogada importante, os outros tentam não criticar na hora, porque perceberam que isso deixa o clima do grupo mais tenso. Depois do campeonato, eles costumam assistir juntos à gravação da partida, procurando entender o que poderia ter sido diferente."
+  ],
+  avancado: [
+    "Quando começou a se interessar por moda, Isabela notava principalmente as cores e os tecidos das roupas que via nas vitrines, sem perceber que também estava, aos poucos, aprendendo a reconhecer o que a fazia sentir-se confortável em público. Com o tempo, ela percebeu que determinadas peças, mesmo bonitas nas fotos de revistas, não combinavam com a maneira como gostava de se mover ou de se sentar durante as aulas. Essa percepção não surgiu de repente: veio da experiência de errar algumas escolhas, de ouvir opiniões diferentes das amigas e de observar, com calma, como se sentia diante do espelho antes de sair de casa. Hoje, antes de comprar qualquer peça nova, Isabela se pergunta se aquela roupa realmente representa quem ela é, ou se é apenas uma tendência passageira que logo vai esquecer.",
+    "Existe uma diferença importante entre seguir tendências e desenvolver um estilo próprio, embora as duas coisas muitas vezes pareçam a mesma coisa à primeira vista. Enquanto a tendência muda a cada estação, moldada por marcas e por redes sociais, o estilo pessoal costuma se formar de maneira mais lenta, a partir de pequenas escolhas repetidas ao longo do tempo. Muitos adolescentes começam copiando exatamente o que veem em influenciadores, o que é natural nessa fase de descoberta, mas aos poucos passam a adaptar essas referências à própria rotina, ao próprio corpo e ao próprio orçamento. Reconhecer essa diferença ajuda a comprar com mais consciência, evitando o acúmulo de roupas usadas apenas uma vez, e permite que a moda seja vivida como uma forma de expressão, e não apenas como uma obrigação social."
+  ]
+};
+
+const fluencyEl = document.getElementById('fluencyText');
+const fluencyBadge = document.getElementById('fluencyBadge');
+let fluencyWordCount = 0;
+let currentFluencyLevel = 'iniciante';
+let currentFluencyVariant = 0;
+
+function buildFluencyText(levelKey, variant){
+  currentFluencyLevel = levelKey;
+  if(typeof variant === 'number') currentFluencyVariant = variant;
+  const text = fluencyData[levelKey][currentFluencyVariant];
+  const words = text.split(' ');
+  fluencyWordCount = words.length;
+  fluencyEl.innerHTML = words.map((w,i)=>`<span class="word" data-i="${i}">${w}</span>`).join(' ');
+  document.getElementById('wpmResult').style.display = 'none';
+}
+
+fluencyEl.addEventListener('click', (e)=>{
+  const el = e.target.closest('.word');
+  if(!el) return;
+  el.classList.toggle('marked');
+});
+
+let timerSeconds = 0;
+let timerInterval = null;
+const timerDisplay = document.getElementById('timerDisplay');
+
+function formatTime(s){
+  const m = String(Math.floor(s/60)).padStart(2,'0');
+  const sec = String(s%60).padStart(2,'0');
+  return `${m}:${sec}`;
+}
+
+document.getElementById('timerStart').addEventListener('click', ()=>{
+  if(timerInterval) return;
+  timerInterval = setInterval(()=>{
+    timerSeconds++;
+    timerDisplay.textContent = formatTime(timerSeconds);
+  },1000);
+});
+document.getElementById('timerStop').addEventListener('click', ()=>{
+  clearInterval(timerInterval);
+  timerInterval = null;
+});
+document.getElementById('timerReset').addEventListener('click', ()=>{
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerSeconds = 0;
+  timerDisplay.textContent = '00:00';
+  document.getElementById('wpmResult').style.display='none';
+});
+
+document.getElementById('calcWpm').addEventListener('click', ()=>{
+  const markedCount = fluencyEl.querySelectorAll('.word.marked').length;
+  const minutes = timerSeconds > 0 ? timerSeconds/60 : 0;
+  const wpm = minutes > 0 ? Math.round(fluencyWordCount/minutes) : 0;
+  const box = document.getElementById('wpmResult');
+  if(timerSeconds === 0){
+    box.style.display='block';
+    box.innerHTML = 'Inicie e pare o cronômetro após a leitura para calcular a velocidade.';
+    return;
+  }
+  box.style.display='block';
+  box.innerHTML = `Tempo de leitura: <strong>${formatTime(timerSeconds)}</strong> · Palavras no texto: <strong>${fluencyWordCount}</strong> · Palavras marcadas com hesitação: <strong>${markedCount}</strong><br>Velocidade estimada: <strong>${wpm} palavras por minuto</strong>`;
+});
+
+buildLevelTabs('fluencyTabs', (levelKey, icon)=>{
+  fluencyBadge.textContent = icon;
+  buildFluencyText(levelKey, currentFluencyVariant);
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerSeconds = 0;
+  timerDisplay.textContent = '00:00';
+});
+buildVariantTabs('fluencyVariantTabs', (variant)=>{
+  buildFluencyText(currentFluencyLevel, variant);
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerSeconds = 0;
+  timerDisplay.textContent = '00:00';
+});
+buildFluencyText('iniciante', 0);
+
+// =====================================================================
+// ATIVIDADE 3 — COMPREENSÃO GUIADA (2 histórias por nível)
+// =====================================================================
+const quizData = {
+  iniciante: [
+    {
+      title: "O passeio de Toby",
+      paragraphs: [
+        "Toby é um cachorro pequeno e muito elétrico. Ele mora com a família de Enzo e adora dar passeios no parque perto de casa.",
+        "Todos os dias, depois da escola, Enzo coloca a coleira em Toby e os dois saem para caminhar. Toby gosta de cheirar as árvores e de correr atrás de folhas secas quando venta."
+      ],
+      questions: [
+        {q:"Como é o cachorro Toby?", options:["Pequeno e elétrico","Grande e calmo","Velho e manso"], correct:0},
+        {q:"Quando Enzo passeia com Toby?", options:["De manhã","Depois da escola","Só nos fins de semana"], correct:1},
+        {q:"O que Toby gosta de fazer no parque?", options:["Dormir na sombra","Cheirar árvores e correr atrás de folhas","Nadar no lago"], correct:1}
+      ]
+    },
+    {
+      title: "A gaiola de Piu",
+      paragraphs: [
+        "Piu é um canário amarelo que vive numa gaiola perto da janela da cozinha. Ele canta bastante de manhã, quando o sol entra pela janela.",
+        "A dona de Piu, Larissa, troca a água e a comida dele todos os dias antes de ir para a escola. À tarde, ela abre a portinha da gaiola para Piu esticar as asas dentro de casa, sempre com cuidado para as janelas estarem fechadas."
+      ],
+      questions: [
+        {q:"De que cor é o canário Piu?", options:["Amarelo","Azul","Verde"], correct:0},
+        {q:"Quando Piu canta mais?", options:["À noite","De manhã","Durante a tarde"], correct:1},
+        {q:"Por que Larissa fecha as janelas antes de abrir a gaiola?", options:["Para Piu não sentir frio","Para Piu não fugir da casa","Para não entrar barulho"], correct:1}
+      ]
+    }
+  ],
+  intermediario: [
+    {
+      title: "O torneio da escola",
+      paragraphs: [
+        "A escola de Diego organizou um pequeno torneio de videogame para arrecadar dinheiro para a formatura do nono ano. Cada dupla precisava se inscrever com antecedência e escolher um nome de equipe.",
+        "Diego formou dupla com seu melhor amigo, e os dois treinaram durante duas semanas depois das aulas. Na semifinal, perderam a primeira partida, mas conseguiram se recuperar e vencer as duas seguintes, garantindo vaga na final do torneio."
+      ],
+      questions: [
+        {q:"Qual foi o motivo do torneio?", options:["Arrecadar dinheiro para a formatura","Escolher o melhor jogador da escola","Comemorar o fim do ano letivo"], correct:0},
+        {q:"O que era preciso fazer para participar?", options:["Pagar uma taxa alta","Inscrever-se em dupla com antecedência","Ter mais de 16 anos"], correct:1},
+        {q:"O que aconteceu na semifinal?", options:["A dupla perdeu todas as partidas","A dupla venceu de forma tranquila","A dupla perdeu a primeira partida mas se recuperou"], correct:2}
+      ]
+    },
+    {
+      title: "A rivalidade amigável",
+      paragraphs: [
+        "Bruno e Felipe jogam o mesmo game há mais de um ano, mas sempre em times diferentes durante os campeonatos da cidade. Apesar da rivalidade dentro das partidas, os dois continuam sendo amigos fora do jogo.",
+        "Na última competição, o time de Felipe venceu o de Bruno por uma diferença mínima de pontos. Em vez de ficar chateado, Bruno pediu para Felipe explicar a estratégia usada, porque queria aprender com o erro para o próximo campeonato."
+      ],
+      questions: [
+        {q:"Qual é a relação entre Bruno e Felipe fora do jogo?", options:["Não se falam","Continuam amigos","Só se falam por mensagem"], correct:1},
+        {q:"Quem venceu a última competição?", options:["O time de Bruno","O time de Felipe","Houve empate"], correct:1},
+        {q:"Como Bruno reagiu à derrota?", options:["Ficou chateado e parou de jogar","Pediu para Felipe explicar a estratégia","Desistiu do próximo campeonato"], correct:1}
+      ]
+    }
+  ],
+  avancado: [
+    {
+      title: "O brechó da Julia",
+      paragraphs: [
+        "Julia começou a frequentar brechós depois de perceber que gastava muito dinheiro em roupas que usava poucas vezes. No início, sentia um certo desconforto em comprar peças de segunda mão, mas foi mudando de opinião ao encontrar itens únicos que não via em nenhuma loja convencional.",
+        "Com o tempo, ela passou a organizar pequenas trocas de roupas com amigas, reduzindo o desperdício e economizando dinheiro. Julia percebeu que essa mudança não afetou apenas o próprio guarda-roupa, mas também a forma como pensava sobre consumo e sustentabilidade de maneira mais ampla."
+      ],
+      questions: [
+        {q:"Por que Julia começou a frequentar brechós?", options:["Porque as amigas insistiram","Porque percebeu que gastava muito com roupas pouco usadas","Porque não gostava mais de roupas novas"], correct:1},
+        {q:"O que ela sentia no início?", options:["Entusiasmo imediato","Um certo desconforto","Indiferença total"], correct:1},
+        {q:"Além do guarda-roupa, o que mais mudou na vida de Julia?", options:["Sua forma de pensar sobre consumo e sustentabilidade","Sua rotina de estudos","Seu grupo de amigos"], correct:0}
+      ]
+    },
+    {
+      title: "Identidade e aparência",
+      paragraphs: [
+        "Durante a adolescência, é comum que a forma de se vestir passe por diversas mudanças, refletindo fases de autoconhecimento e experimentação. Para muitos jovens, a roupa se torna uma maneira de comunicar quem são, mesmo antes de conseguirem explicar isso em palavras.",
+        "Especialistas apontam que essa experimentação faz parte do desenvolvimento saudável da identidade, desde que não se torne fonte constante de comparação ou insegurança. Conversar abertamente sobre essas escolhas, sem julgamento, costuma ajudar adolescentes a desenvolver uma relação mais tranquila com a própria imagem."
+      ],
+      questions: [
+        {q:"O que a forma de se vestir pode comunicar na adolescência?", options:["Apenas o gosto pessoal","Quem a pessoa é, mesmo sem palavras","Nada relevante sobre a pessoa"], correct:1},
+        {q:"Segundo o texto, quando essa experimentação deixa de ser saudável?", options:["Quando os pais não aprovam","Quando vira fonte constante de comparação ou insegurança","Quando a roupa é cara"], correct:1},
+        {q:"O que ajuda o adolescente a ter uma relação mais tranquila com a própria imagem?", options:["Evitar falar sobre o assunto","Conversar abertamente, sem julgamento","Seguir sempre as tendências"], correct:1}
+      ]
+    }
+  ]
+};
+
+const quizTextBox = document.getElementById('quizTextBox');
+const quizArea = document.getElementById('quizArea');
+const quizBadge = document.getElementById('quizBadge');
+let answered = 0;
+let correctCount = 0;
+let currentQuizLevel = 'iniciante';
+let currentQuizVariant = 0;
+
+function buildQuiz(levelKey, variant){
+  currentQuizLevel = levelKey;
+  if(typeof variant === 'number') currentQuizVariant = variant;
+  const data = quizData[levelKey][currentQuizVariant];
+  answered = 0;
+  correctCount = 0;
+
+  quizTextBox.innerHTML = `<p><strong>${data.title}</strong></p>` + data.paragraphs.map(p=>`<p>${p}</p>`).join('');
+
+  quizArea.innerHTML = '';
+  data.questions.forEach((item, qi)=>{
+    const qDiv = document.createElement('div');
+    qDiv.className = 'question';
+    qDiv.innerHTML = `<p class="q-text">${qi+1}. ${item.q}</p>
+      <div class="options">
+        ${item.options.map((opt,oi)=>`<button class="option" data-q="${qi}" data-o="${oi}">${opt}</button>`).join('')}
+      </div>`;
+    quizArea.appendChild(qDiv);
+  });
+
+  document.getElementById('quizProg').style.width = '0%';
+  document.getElementById('quizProgLabel').textContent = `0 de ${data.questions.length} respondidas`;
+  document.getElementById('quizSummary').style.display = 'none';
+}
+
+quizArea.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.option');
+  if(!btn || btn.disabled) return;
+
+  const data = quizData[currentQuizLevel][currentQuizVariant];
+
+  const qi = parseInt(btn.dataset.q);
+  const oi = parseInt(btn.dataset.o);
+  const questionDiv = btn.closest('.question');
+  const allOpts = questionDiv.querySelectorAll('.option');
+  const correctIdx = data.questions[qi].correct;
+
+  allOpts.forEach(o=>o.disabled = true);
+  allOpts[correctIdx].classList.add('correct');
+  if(oi !== correctIdx){
+    btn.classList.add('wrong');
+  } else {
+    correctCount++;
+  }
+  answered++;
+
+  const total = data.questions.length;
+  const pct = Math.round((answered/total)*100);
+  document.getElementById('quizProg').style.width = pct+'%';
+  document.getElementById('quizProgLabel').textContent = `${answered} de ${total} respondidas`;
+
+  if(answered === total){
+    const summary = document.getElementById('quizSummary');
+    summary.style.display = 'block';
+    summary.innerHTML = `Você acertou <strong>${correctCount} de ${total}</strong> perguntas. Releia o trecho relacionado às questões erradas para reforçar a compreensão.`;
+  }
+});
+
+buildLevelTabs('quizTabs', (levelKey, icon)=>{
+  quizBadge.textContent = icon;
+  buildQuiz(levelKey, currentQuizVariant);
+});
+buildVariantTabs('quizVariantTabs', (variant)=>{
+  buildQuiz(currentQuizLevel, variant);
+});
+buildQuiz('iniciante', 0);
+
+// =====================================================================
+// ATIVIDADE 4 — PRODUÇÃO DE TEXTO (imagens → escrita)
+// =====================================================================
+const PROD_PHASES = [
+  {key:'iniciante', label:'Fase 1', dot:'INICIANTE · 1 IMAGEM'},
+  {key:'intermediario', label:'Fase 2', dot:'INTERMEDIÁRIO · 2 IMAGENS'},
+  {key:'avancado', label:'Fase 3', dot:'AVANÇADO · 4 IMAGENS'}
+];
+
+const productionData = {
+  iniciante: [
+    { images:["🐶"], captions:["Um cachorro brincando"], instruction:"Observe a imagem com atenção e escreva UMA frase contando o que está acontecendo.", example:"O cachorro está correndo atrás da bola no jardim." },
+    { images:["🍕"], captions:["Uma pizza sendo dividida"], instruction:"Observe a imagem com atenção e escreva UMA frase contando o que está acontecendo.", example:"Os amigos estão dividindo uma pizza grande de queijo." }
+  ],
+  intermediario: [
+    { images:["📱","😢"], captions:["Um celular quebrado","Uma pessoa triste"], instruction:"Observe as duas imagens e escreva um pequeno texto relacionando uma coisa com a outra. O que pode ter acontecido?", example:"Ana deixou o celular cair no chão e a tela quebrou. Ela ficou muito triste porque tinha acabado de comprar o aparelho novo." },
+    { images:["🎒","🏫"], captions:["Uma mochila","Uma escola"], instruction:"Observe as duas imagens e escreva um pequeno texto relacionando uma coisa com a outra.", example:"Todas as manhãs, Pedro arruma a mochila com cuidado antes de sair de casa para a escola." }
+  ],
+  avancado: [
+    { images:["⏰","🚌","📚","🌙"], captions:["Despertador","Ônibus","Livros","Lua"], instruction:"Observe as quatro imagens em ordem e escreva um pequeno texto contando essa sequência de eventos como uma história.", example:"O despertador tocou bem cedo. Rápido, peguei o ônibus para a escola. Depois das aulas, estudei um pouco em casa. À noite, fui dormir cansado, mas satisfeito com o dia." },
+    { images:["🌱","☀️","🌧️","🌻"], captions:["Semente","Sol","Chuva","Girassol"], instruction:"Observe as quatro imagens em ordem e escreva um pequeno texto contando essa sequência de eventos como uma história.", example:"Tudo começou com uma pequena semente plantada na terra. Com o sol e depois a chuva, ela foi crescendo aos poucos, até se transformar em um girassol lindo." }
+  ]
+};
+
+let currentProdPhase = 'iniciante';
+let currentProdVariant = 0;
+
+function buildProdTabs(){
+  const el = document.getElementById('prodPhaseTabs');
+  el.innerHTML = '';
+  PROD_PHASES.forEach((ph,i)=>{
+    const b = document.createElement('button');
+    b.className = 'level-tab' + (i===0 ? ' active' : '');
+    b.innerHTML = `${ph.label} <span class="lvl-dot">· ${ph.dot}</span>`;
+    b.addEventListener('click', ()=>{
+      el.querySelectorAll('.level-tab').forEach(t=>t.classList.remove('active'));
+      b.classList.add('active');
+      buildProduction(ph.key, 0);
+    });
+    el.appendChild(b);
+  });
+}
+buildProdTabs();
+buildVariantTabs('prodVariantTabs', (variant)=>{
+  buildProduction(currentProdPhase, variant);
+});
+
+function buildProduction(phaseKey, variant){
+  currentProdPhase = phaseKey;
+  if(typeof variant === 'number') currentProdVariant = variant;
+  const set = productionData[phaseKey][currentProdVariant];
+
+  document.getElementById('prodInstruction').textContent = set.instruction;
+
+  const row = document.getElementById('prodImageRow');
+  row.innerHTML = '';
+  set.images.forEach((emoji, i)=>{
+    const card = document.createElement('div');
+    card.className = 'pic-card';
+    const orderLabel = set.images.length > 1 ? `<div class="pic-order">Imagem ${i+1}</div>` : '';
+    card.innerHTML = `${orderLabel}<div class="emoji">${emoji}</div><div class="cap">${set.captions[i]}</div>`;
+    row.appendChild(card);
+  });
+
+  document.getElementById('prodTextarea').value = '';
+  updateProdCounter();
+
+  const exBox = document.getElementById('prodExampleBox');
+  exBox.classList.remove('open');
+  exBox.innerHTML = `<strong>Exemplo:</strong> ${set.example}`;
+
+  const variantEl = document.getElementById('prodVariantTabs');
+  variantEl.querySelectorAll('.variant-tab').forEach((t,i)=>t.classList.toggle('active', i===currentProdVariant));
+}
+
+function updateProdCounter(){
+  const text = document.getElementById('prodTextarea').value.trim();
+  const count = text.length ? text.split(/\s+/).length : 0;
+  document.getElementById('prodCounter').textContent = count + (count===1 ? ' palavra' : ' palavras');
+}
+
+document.getElementById('prodTextarea').addEventListener('input', updateProdCounter);
+
+document.getElementById('prodExampleToggle').addEventListener('click', ()=>{
+  document.getElementById('prodExampleBox').classList.toggle('open');
+});
+
+document.getElementById('prodNewSet').addEventListener('click', ()=>{
+  const next = currentProdVariant === 0 ? 1 : 0;
+  buildProduction(currentProdPhase, next);
+});
+
+document.getElementById('prodClear').addEventListener('click', ()=>{
+  document.getElementById('prodTextarea').value = '';
+  updateProdCounter();
+});
+
+buildProduction('iniciante', 0);
+</script>
+
+</body>
+</html>
