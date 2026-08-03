@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Códice Ortográfico — Consolidação Sistemática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#12201A;
+    --bg-panel:#1B3226;
+    --bg-panel-light:#23402F;
+    --spine:#0E1B15;
+    --gold:#C9A227;
+    --gold-bright:#E8C765;
+    --gold-dim:#8C7530;
+    --brown:#5A4130;
+    --brown-deep:#3B2A1D;
+    --parchment:#EAE0C4;
+    --parchment-dark:#D9C89A;
+    --ink:#241C12;
+    --success:#5C8A52;
+    --success-bright:#7FB56E;
+    --error:#B14A3B;
+    --text-light:#F1E9D2;
+    --text-muted:#AFA582;
+    --radius:10px;
+    --shadow-deep: 0 18px 40px rgba(0,0,0,0.45);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(201,162,39,0.08), transparent 45%),
+      radial-gradient(circle at 90% 100%, rgba(201,162,39,0.06), transparent 50%),
+      var(--bg-deep);
+    color:var(--text-light);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--gold); color:var(--ink); }
+  button{ font-family:inherit; cursor:pointer; }
+  button:focus-visible, .opt:focus-visible, .node:focus-visible{
+    outline:2px solid var(--gold-bright);
+    outline-offset:3px;
+  }
+  a{ color:var(--gold-bright); }
+
+  .wrap{ max-width:920px; margin:0 auto; padding:32px 20px 80px; }
+
+  /* HEADER */
+  header.top{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    gap:16px; margin-bottom:34px; flex-wrap:wrap;
+  }
+  .brand-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--gold-bright); margin:0 0 8px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .brand-eyebrow::before{ content:""; width:18px; height:1px; background:var(--gold-bright); display:inline-block; }
+  h1.title{
+    font-family:'Fraunces', serif; font-weight:700; font-size:clamp(28px,4vw,40px);
+    margin:0; line-height:1.05; color:var(--text-light);
+  }
+  h1.title em{ font-style:italic; color:var(--gold-bright); font-weight:500; }
+  .subtitle{ color:var(--text-muted); font-size:14.5px; max-width:480px; margin-top:10px; line-height:1.5; }
+
+  .top-actions{ display:flex; gap:10px; flex-shrink:0; }
+  .icon-btn{
+    background:var(--bg-panel-light); border:1px solid rgba(201,162,39,0.35);
+    color:var(--text-light); border-radius:8px; padding:9px 14px;
+    font-size:13px; display:flex; align-items:center; gap:7px;
+    transition: border-color .15s, background .15s;
+  }
+  .icon-btn:hover{ border-color:var(--gold-bright); background:var(--bg-panel); }
+
+  /* PROGRESS SUMMARY BAR */
+  .xp-bar{
+    display:flex; align-items:center; gap:14px; background:var(--bg-panel);
+    border:1px solid rgba(201,162,39,0.22); border-radius:var(--radius);
+    padding:14px 18px; margin-bottom:36px;
+  }
+  .xp-track{ flex:1; height:8px; background:var(--spine); border-radius:6px; overflow:hidden; }
+  .xp-fill{ height:100%; background:linear-gradient(90deg, var(--gold-dim), var(--gold-bright)); border-radius:6px; transition:width .5s ease; }
+  .xp-label{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-muted); white-space:nowrap; }
+
+  /* MODULE MAP — spine layout */
+  .spine-wrap{ position:relative; padding-left:34px; }
+  .spine-line{
+    position:absolute; left:15px; top:10px; bottom:10px; width:2px;
+    background:linear-gradient(var(--gold-dim), rgba(201,162,39,0.15));
+  }
+  .node{
+    position:relative; display:flex; align-items:center; gap:18px;
+    background:var(--bg-panel); border:1px solid rgba(201,162,39,0.18);
+    border-radius:var(--radius); padding:16px 18px; margin-bottom:14px;
+    width:100%; text-align:left; color:var(--text-light);
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .node::before{
+    content:""; position:absolute; left:-34px; top:50%; transform:translateY(-50%);
+    width:14px; height:14px; border-radius:50%; background:var(--spine);
+    border:2px solid var(--gold-dim);
+  }
+  .node.unlocked{ border-color:rgba(201,162,39,0.4); }
+  .node.unlocked:hover{ transform:translateX(3px); background:var(--bg-panel-light); }
+  .node.unlocked::before{ border-color:var(--gold-bright); background:var(--gold-bright); box-shadow:0 0 0 4px rgba(232,199,101,0.18); }
+  .node.mastered::before{ background:var(--success-bright); border-color:var(--success-bright); }
+  .node.locked{ opacity:.45; cursor:not-allowed; }
+
+  .node-num{
+    font-family:'Fraunces', serif; font-size:22px; color:var(--gold-bright);
+    width:44px; text-align:center; flex-shrink:0;
+  }
+  .node-body{ flex:1; min-width:0; }
+  .node-title{ font-family:'Fraunces', serif; font-weight:600; font-size:17px; margin:0 0 3px; }
+  .node-cat{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.06em; color:var(--text-muted); text-transform:uppercase; }
+  .node-score{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--success-bright); margin-left:auto; flex-shrink:0; }
+  .node-lock{ margin-left:auto; color:var(--text-muted); font-size:18px; flex-shrink:0; }
+
+  /* SEAL */
+  .seal{
+    width:30px; height:30px; border-radius:50%; flex-shrink:0;
+    background:radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold) 60%, var(--gold-dim) 100%);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,0.4);
+    font-family:'Fraunces', serif; color:var(--ink); font-weight:700; font-size:14px;
+  }
+
+  /* MODULE VIEW */
+  #view-module{ display:none; }
+  .back-link{
+    background:none; border:none; color:var(--gold-bright); font-size:13px;
+    display:flex; align-items:center; gap:6px; margin-bottom:20px; padding:4px 0;
+  }
+
+  .rule-card{
+    background: linear-gradient(180deg, var(--parchment), var(--parchment-dark));
+    color:var(--ink); border-radius:var(--radius); padding:26px 26px 22px;
+    margin-bottom:26px; position:relative; box-shadow:var(--shadow-deep);
+    border:1px solid var(--brown);
+  }
+  .rule-card::before{
+    content:""; position:absolute; inset:6px; border:1px solid rgba(59,42,29,0.35);
+    border-radius:6px; pointer-events:none;
+  }
+  .rule-kicker{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--brown-deep); opacity:.75; margin-bottom:6px;
+  }
+  .rule-title{ font-family:'Fraunces', serif; font-weight:700; font-size:24px; margin:0 0 12px; color:var(--ink); }
+  .rule-text{ font-size:15px; line-height:1.65; margin:0 0 14px; }
+  .rule-text strong{ color:var(--brown-deep); }
+  .rule-tip{
+    display:flex; gap:10px; align-items:flex-start; background:rgba(59,42,29,0.08);
+    border-left:3px solid var(--brown); border-radius:4px; padding:10px 14px; font-size:13.5px; line-height:1.5;
+  }
+  .rule-examples{ margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+  .example-chip{
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; background:var(--brown-deep);
+    color:var(--parchment); padding:5px 11px; border-radius:20px;
+  }
+
+  .exercise-progress{ display:flex; gap:6px; margin-bottom:18px; }
+  .exdot{ height:4px; flex:1; background:var(--spine); border-radius:3px; overflow:hidden; }
+  .exdot span{ display:block; height:100%; width:0; background:var(--gold-dim); }
+  .exdot.done span{ width:100%; background:var(--success-bright); }
+  .exdot.fail span{ width:100%; background:var(--error); }
+  .exdot.current span{ width:100%; background:var(--gold-bright); }
+
+  .ex-card{
+    background:var(--bg-panel); border:1px solid rgba(201,162,39,0.22);
+    border-radius:var(--radius); padding:28px 26px; margin-bottom:18px;
+  }
+  .ex-eyebrow{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--text-muted); letter-spacing:.08em; text-transform:uppercase; margin-bottom:14px; }
+  .ex-prompt{ font-family:'Fraunces', serif; font-size:clamp(20px,3.4vw,26px); line-height:1.4; margin:0 0 22px; }
+  .ex-prompt .blank{
+    display:inline-block; min-width:1.6em; border-bottom:2px solid var(--gold-bright);
+    color:var(--gold-bright); text-align:center; padding:0 2px;
+  }
+  .ex-options{ display:flex; flex-wrap:wrap; gap:10px; }
+  .opt{
+    background:var(--bg-panel-light); border:1.5px solid rgba(201,162,39,0.3);
+    color:var(--text-light); border-radius:8px; padding:12px 20px; font-size:15px;
+    font-family:'IBM Plex Mono', monospace; transition: border-color .12s, background .12s, transform .1s;
+  }
+  .opt:hover:not(:disabled){ border-color:var(--gold-bright); transform:translateY(-1px); }
+  .opt:disabled{ cursor:default; }
+  .opt.correct{ background:var(--success); border-color:var(--success-bright); color:#fff; }
+  .opt.wrong{ background:var(--error); border-color:#D6685A; color:#fff; }
+  .opt.dim{ opacity:.4; }
+
+  .feedback{
+    margin-top:20px; padding:16px 18px; border-radius:8px; font-size:14px; line-height:1.55;
+    display:none;
+  }
+  .feedback.show{ display:block; }
+  .feedback.ok{ background:rgba(92,138,82,0.16); border:1px solid var(--success-bright); }
+  .feedback.no{ background:rgba(177,74,59,0.16); border:1px solid var(--error); }
+  .feedback-label{ font-family:'IBM Plex Mono', monospace; font-size:11px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; display:block; }
+  .feedback.ok .feedback-label{ color:var(--success-bright); }
+  .feedback.no .feedback-label{ color:#E8968A; }
+
+  .ex-nav{ display:flex; justify-content:flex-end; margin-top:6px; }
+  .btn-primary{
+    background:var(--gold-bright); color:var(--ink); border:none; border-radius:8px;
+    padding:12px 22px; font-weight:600; font-size:14px; display:none;
+  }
+  .btn-primary.show{ display:inline-flex; align-items:center; gap:6px; }
+  .btn-primary:hover{ background:var(--gold); }
+
+  /* RESULTS */
+  .results{ display:none; text-align:center; padding:20px 0; }
+  .results.show{ display:block; }
+  .seal-big{
+    width:96px; height:96px; border-radius:50%; margin:0 auto 18px;
+    background:radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold) 55%, var(--gold-dim) 100%);
+    display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,0.5);
+    font-family:'Fraunces', serif; color:var(--ink); font-weight:700; font-size:15px; text-align:center; line-height:1.2;
+    animation: stamp .5s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes stamp{ 0%{ transform:scale(2.4) rotate(-14deg); opacity:0; } 60%{ transform:scale(0.92) rotate(3deg); opacity:1; } 100%{ transform:scale(1) rotate(0); } }
+  .results h2{ font-family:'Fraunces', serif; font-size:26px; margin:0 0 8px; }
+  .results p{ color:var(--text-muted); font-size:14.5px; margin:0 0 22px; }
+  .results-actions{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn-ghost{
+    background:transparent; border:1px solid rgba(201,162,39,0.4); color:var(--text-light);
+    border-radius:8px; padding:11px 20px; font-size:13.5px;
+  }
+  .btn-ghost:hover{ border-color:var(--gold-bright); }
+
+  /* MODAL - GRIMOIRE */
+  .modal-veil{
+    position:fixed; inset:0; background:rgba(10,16,13,0.72); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .modal-veil.show{ display:flex; }
+  .modal-box{
+    background:var(--bg-panel); border:1px solid var(--gold-dim); border-radius:14px;
+    max-width:560px; width:100%; max-height:82vh; overflow-y:auto; padding:28px;
+    box-shadow:var(--shadow-deep);
+  }
+  .modal-box h3{ font-family:'Fraunces', serif; margin:0 0 4px; font-size:22px; }
+  .modal-box .modal-sub{ color:var(--text-muted); font-size:13px; margin-bottom:20px; }
+  .grim-entry{ border-bottom:1px solid rgba(201,162,39,0.15); padding:14px 0; }
+  .grim-entry:last-child{ border-bottom:none; }
+  .grim-entry h4{ font-family:'Fraunces', serif; font-size:15.5px; margin:0 0 5px; color:var(--gold-bright); }
+  .grim-entry p{ font-size:13px; line-height:1.55; color:var(--text-light); margin:0; }
+  .modal-close{ width:100%; margin-top:16px; }
+
+  footer.foot{ text-align:center; margin-top:50px; color:var(--text-muted); font-size:12px; font-family:'IBM Plex Mono', monospace; }
+
+  @media (max-width:560px){
+    .spine-wrap{ padding-left:26px; }
+    .node{ padding:13px 14px; gap:12px; }
+    .node::before{ left:-26px; }
+    .rule-card, .ex-card{ padding:20px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <p class="brand-eyebrow">Método sistemático de consolidação</p>
+      <h1 class="title">Códice <em>Ortográfico</em></h1>
+      <p class="subtitle">Sete capítulos, cada um dedicado a uma regra ou regularidade da língua portuguesa. A ordem importa: domine um capítulo para destravar o próximo.</p>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="openGrimoire()">📖 Grimório de regras</button>
+      <button class="icon-btn" onclick="confirmReset()">↺ Reiniciar</button>
+    </div>
+  </header>
+
+  <div class="xp-bar">
+    <span style="font-family:'Fraunces',serif; font-size:20px; color:var(--gold-bright);" id="xp-icon">0/7</span>
+    <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+    <span class="xp-label" id="xp-text">0% do Códice dominado</span>
+  </div>
+
+  <!-- MAPA -->
+  <div id="view-map" class="spine-wrap">
+    <div class="spine-line"></div>
+    <div id="map-nodes"></div>
+  </div>
+
+  <!-- MÓDULO -->
+  <div id="view-module">
+    <button class="back-link" onclick="goToMap()">← Voltar ao Códice</button>
+
+    <div class="rule-card" id="rule-card"></div>
+
+    <div class="exercise-progress" id="ex-progress"></div>
+
+    <div class="ex-card" id="ex-card"></div>
+
+    <div class="results" id="results"></div>
+  </div>
+
+  <footer class="foot">CÓDICE ORTOGRÁFICO · consolidação ortográfica sistemática para adolescentes</footer>
+</div>
+
+<!-- MODAL GRIMOIRE -->
+<div class="modal-veil" id="grim-veil">
+  <div class="modal-box">
+    <h3>Grimório de Regras</h3>
+    <p class="modal-sub">Resumo consultável dos capítulos já iniciados.</p>
+    <div id="grim-content"></div>
+    <button class="btn-ghost modal-close" onclick="closeGrimoire()">Fechar</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DADOS: 7 módulos, cada um com regra + exercícios
+   ========================================================= */
+const MODULES = [
+  {
+    title: "M antes de P e B",
+    category: "Regularidade direta",
+    rule: {
+      text: "Diante das letras <strong>P</strong> e <strong>B</strong>, usa-se sempre <strong>M</strong> — nunca N. É uma <strong>regularidade direta</strong>: não existem exceções na língua portuguesa, o que torna esta a regra mais confiável para iniciar a consolidação.",
+      tip: "Teste rápido: se a próxima letra for P ou B, a nasal será sempre M. Diante de qualquer outra consoante, usa-se N.",
+      examples: ["campo","também","bombom","emprego","sombra"]
+    },
+    exercises: [
+      { display:"ca___po", options:["m","n"], answer:"m", explanation:"Antes de P usa-se sempre M: campo." },
+      { display:"ta___to", options:["m","n"], answer:"n", explanation:"Antes de T (não é P nem B) usa-se N: tanto. A regra do M vale apenas diante de P e B." },
+      { display:"so___bra", options:["m","n"], answer:"m", explanation:"Antes de B usa-se sempre M: sombra." },
+      { display:"ca___saço", options:["m","n"], answer:"n", explanation:"Antes de S (não é P nem B) usa-se N: cansaço." },
+      { display:"e___prego", options:["m","n"], answer:"m", explanation:"Antes de P usa-se sempre M: emprego." },
+      { display:"fa___tasma", options:["m","n"], answer:"n", explanation:"Antes de T usa-se N: fantasma. Compare com 'também', onde o M aparece antes de B." },
+      { display:"Marque a grafia correta:", options:["também","tanbém"], answer:"também", explanation:"Antes de B, a nasal é sempre M: também." },
+      { display:"Marque a grafia correta:", options:["sombra","sonbra"], answer:"sombra", explanation:"Antes de B, a nasal é sempre M: sombra." }
+    ]
+  },
+  {
+    title: "O som /s/: C, Ç, SS, S",
+    category: "Regularidade contextual",
+    rule: {
+      text: "O som /s/ pode ser grafado de formas diferentes, e cada uma delas segue uma regra de contexto: <strong>C</strong> antes de E ou I (cedo, cinco); <strong>Ç</strong> antes de A, O ou U — nunca antes de E ou I (praça, açúcar); <strong>SS</strong> entre duas vogais (passo, assunto); <strong>S</strong> no início da palavra ou depois de consoante (sapo, pulso).",
+      tip: "Se o som /s/ aparece antes de A, O ou U, e a palavra normalmente levaria C, a cedilha entra para preservar o som: praça, não 'praca'.",
+      examples: ["praça","cedo","assunto","sapo","açúcar"]
+    },
+    exercises: [
+      { display:"pra___a", options:["ç","c"], answer:"ç", explanation:"Antes de A usa-se Ç: praça. Sem cedilha, o C antes de A teria som de /k/." },
+      { display:"___edo", options:["c","s"], answer:"c", explanation:"Antes de E, o C tem som de /s/: cedo." },
+      { display:"a___unto", options:["ss","s"], answer:"ss", explanation:"Entre duas vogais, o som /s/ é grafado SS: assunto." },
+      { display:"___apo", options:["s","c"], answer:"s", explanation:"No início da palavra, o som /s/ é grafado com S: sapo." },
+      { display:"pul___o", options:["s","ss"], answer:"s", explanation:"Depois de consoante (L), usa-se apenas S: pulso." },
+      { display:"a___úcar", options:["ç","c"], answer:"ç", explanation:"Antes de U usa-se Ç: açúcar." },
+      { display:"___inco", options:["c","s"], answer:"c", explanation:"Antes de I, o C tem som de /s/: cinco." },
+      { display:"Marque a grafia correta:", options:["açúcar","asúcar"], answer:"açúcar", explanation:"Antes de U, o som /s/ exige cedilha: açúcar." }
+    ]
+  },
+  {
+    title: "O som /z/: S, Z, X",
+    category: "Regularidade contextual",
+    rule: {
+      text: "Entre duas vogais, a letra <strong>S</strong> soa como /z/, mas continua sendo escrita com S (casa, mesa). A letra <strong>Z</strong> aparece no início de palavras (zebra) e em substantivos abstratos terminados em <strong>-EZA</strong> (beleza, riqueza). Em algumas palavras, o <strong>X</strong> também tem som de /z/, geralmente após o prefixo EX seguido de vogal (exame, exato, exagero).",
+      tip: "Não confunda o som com a grafia: 'casa' soa como 'caza', mas escreve-se com S porque está entre vogais.",
+      examples: ["casa","beleza","exame","zebra","exagero"]
+    },
+    exercises: [
+      { display:"ca___a", options:["s","z"], answer:"s", explanation:"Entre vogais, o som /z/ é grafado com S: casa." },
+      { display:"bele___a", options:["s","z"], answer:"z", explanation:"Substantivos abstratos terminados em -EZA usam Z: beleza." },
+      { display:"e___ame", options:["x","z"], answer:"x", explanation:"Depois de EX seguido de vogal, o som /z/ é grafado com X: exame." },
+      { display:"___ebra", options:["z","s"], answer:"z", explanation:"No início da palavra, esse som é grafado com Z: zebra." },
+      { display:"me___a", options:["s","z"], answer:"s", explanation:"Entre vogais, o som /z/ é grafado com S: mesa." },
+      { display:"e___ato", options:["x","z"], answer:"x", explanation:"Depois de EX seguido de vogal: exato." },
+      { display:"rique___a", options:["z","s"], answer:"z", explanation:"Substantivo abstrato terminado em -EZA: riqueza." },
+      { display:"Marque a grafia correta:", options:["exagero","eshagero"], answer:"exagero", explanation:"Depois de EX seguido de vogal, o som /z/ é grafado com X: exagero." }
+    ]
+  },
+  {
+    title: "G e J",
+    category: "Contextual + exceções morfológicas",
+    rule: {
+      text: "Antes de E ou I, o som /ʒ/ é geralmente grafado com <strong>G</strong> (gelo, girafa, agenda). Algumas palavras de uso frequente, porém, são <strong>exceções</strong> e usam J antes de E/I — não seguem a regra e precisam ser memorizadas: jeito, jiboia, majestade. Antes de A, O ou U, tanto G quanto J podem aparecer, e a escolha depende apenas do vocabulário da palavra, não de uma regra fonética.",
+      tip: "Como a maioria das palavras com E/I usa G, memorize apenas a lista curta de exceções com J — é mais eficiente que decorar a regra geral.",
+      examples: ["gelo","jeito","agenda","jiboia","majestade"]
+    },
+    exercises: [
+      { display:"___elo", options:["g","j"], answer:"g", explanation:"Antes de E, a regra geral usa G: gelo." },
+      { display:"___eito", options:["j","g"], answer:"j", explanation:"'Jeito' é uma exceção memorizável: usa J antes de E." },
+      { display:"a___enda", options:["g","j"], answer:"g", explanation:"Antes de E, a regra geral usa G: agenda." },
+      { display:"___iboia", options:["j","g"], answer:"j", explanation:"'Jiboia' é uma exceção memorizável: usa J antes de I." },
+      { display:"___irafa", options:["g","j"], answer:"g", explanation:"Antes de I, a regra geral usa G: girafa." },
+      { display:"ma___estade", options:["j","g"], answer:"j", explanation:"'Majestade' é uma exceção memorizável: usa J antes de E." },
+      { display:"___arro", options:["j","g"], answer:"j", explanation:"Antes de A não há regra fonética — 'jarro' pertence ao vocabulário com J." },
+      { display:"Marque a grafia correta:", options:["jeitoso","geitoso"], answer:"jeitoso", explanation:"Da mesma família de 'jeito', mantém o J: jeitoso." }
+    ]
+  },
+  {
+    title: "Sufixos -EZA/-ESA e -OSO/-OSA",
+    category: "Regularidade morfológico-gramatical",
+    rule: {
+      text: "Aqui a grafia depende da <strong>função gramatical</strong> da palavra, não apenas do som: substantivos abstratos formados a partir de adjetivos terminam em <strong>-EZA</strong> (nobre → nobreza, triste → tristeza); adjetivos de nacionalidade ou origem terminam em <strong>-ESA</strong> (francesa, portuguesa) — pertencem a outra classe morfológica; adjetivos que indicam abundância terminam em <strong>-OSO/-OSA</strong>, sempre com S (cheiroso, carinhosa).",
+      tip: "Pergunte: é um substantivo abstrato (a qualidade em si) ou um adjetivo de nacionalidade? A resposta indica -EZA ou -ESA.",
+      examples: ["nobreza","francesa","tristeza","cheirosa","portuguesa"]
+    },
+    exercises: [
+      { display:"nobre___", options:["za","sa"], answer:"za", explanation:"Substantivo abstrato derivado de 'nobre': nobreza." },
+      { display:"franc___", options:["esa","eza"], answer:"esa", explanation:"Gentílico (nacionalidade): francesa, com -ESA." },
+      { display:"triste___", options:["za","sa"], answer:"za", explanation:"Substantivo abstrato derivado de 'triste': tristeza." },
+      { display:"cheir___", options:["osa","oza"], answer:"osa", explanation:"Adjetivo com sufixo -OSO/-OSA é sempre grafado com S: cheirosa." },
+      { display:"portugu___", options:["esa","eza"], answer:"esa", explanation:"Gentílico: portuguesa, com -ESA." },
+      { display:"espert___", options:["eza","esa"], answer:"eza", explanation:"Substantivo abstrato derivado de 'esperto': esperteza." },
+      { display:"carinh___", options:["osa","oza"], answer:"osa", explanation:"Sufixo -OSO/-OSA sempre com S: carinhosa." },
+      { display:"Marque a grafia correta:", options:["camponesa","camponeza"], answer:"camponesa", explanation:"Gentílico/adjetivo de origem: camponesa, com -ESA." }
+    ]
+  },
+  {
+    title: "Acentuação sistemática",
+    category: "Regra por posição da tônica",
+    rule: {
+      text: "A acentuação segue a posição da sílaba tônica: <strong>oxítonas</strong> recebem acento quando terminam em A(S), E(S), O(S), EM ou ENS (sofá, também, parabéns); <strong>paroxítonas</strong> recebem acento quando terminam em L, N, R, X, PS, ÃO, UM, US, I, IS ou ditongo (fácil, órgão, lápis); <strong>proparoxítonas</strong> são <strong>sempre</strong> acentuadas, sem exceção (médio, público).",
+      tip: "Proparoxítona? Sempre acentua. Para oxítonas e paroxítonas, o acento depende da última letra da palavra.",
+      examples: ["sofá","também","fácil","órgão","público"]
+    },
+    exercises: [
+      { display:"Marque a grafia correta:", options:["sofá","sofa"], answer:"sofá", explanation:"Oxítona terminada em A: recebe acento — sofá." },
+      { display:"Marque a grafia correta:", options:["também","tambem"], answer:"também", explanation:"Oxítona terminada em EM: recebe acento — também." },
+      { display:"Marque a grafia correta:", options:["fácil","facil"], answer:"fácil", explanation:"Paroxítona terminada em L: recebe acento — fácil." },
+      { display:"Marque a grafia correta:", options:["órgão","orgao"], answer:"órgão", explanation:"Paroxítona terminada em ditongo ÃO: recebe acento — órgão." },
+      { display:"Marque a grafia correta:", options:["médio","medio"], answer:"médio", explanation:"Proparoxítona: sempre acentuada — médio." },
+      { display:"Marque a grafia correta:", options:["público","publico"], answer:"público", explanation:"Proparoxítona: sempre acentuada — público." },
+      { display:"Marque a grafia correta:", options:["caráter","carater"], answer:"caráter", explanation:"Paroxítona terminada em R: recebe acento — caráter." },
+      { display:"Marque a grafia correta:", options:["lápis","lapis"], answer:"lápis", explanation:"Paroxítona terminada em IS: recebe acento — lápis." }
+    ]
+  },
+  {
+    title: "Parônimos e homófonos frequentes",
+    category: "Distinção pelo significado",
+    rule: {
+      text: "Algumas palavras têm pronúncia igual ou muito parecida, mas significado e grafia diferentes. Aqui não existe regra fonética: a única forma de dominar esse conteúdo é reconhecer o <strong>significado no contexto da frase</strong>.",
+      tip: "Ao encontrar esses pares na escrita, substitua mentalmente pela definição: 'mas' = porém; 'mais' = quantidade.",
+      examples: ["mas / mais","concerto / conserto","cessão / sessão / seção","atrás / através"]
+    },
+    exercises: [
+      { display:"Ela quis ir à festa, ___ não tinha permissão.", options:["mas","mais"], answer:"mas", explanation:"'Mas' indica oposição (equivale a 'porém')." },
+      { display:"Comprei ___ doces do que o combinado.", options:["mais","mas"], answer:"mais", explanation:"'Mais' indica quantidade." },
+      { display:"Foi um lindo ___ de piano ontem à noite.", options:["concerto","conserto"], answer:"concerto", explanation:"'Concerto' é uma apresentação musical." },
+      { display:"Preciso levar o carro para o ___ na oficina.", options:["conserto","concerto"], answer:"conserto", explanation:"'Conserto' é um reparo." },
+      { display:"A ___ de bens ao filho foi registrada em cartório.", options:["cessão","sessão"], answer:"cessão", explanation:"'Cessão' é o ato de ceder algo." },
+      { display:"A ___ de cinema começa às 20h.", options:["sessão","seção"], answer:"sessão", explanation:"'Sessão' é um período de duração determinada." },
+      { display:"Ele trabalha na ___ de frutas do supermercado.", options:["seção","sessão"], answer:"seção", explanation:"'Seção' é uma parte ou departamento." },
+      { display:"Ele ficou ___ dela na fila do banco.", options:["atrás","através"], answer:"atrás", explanation:"'Atrás' indica posição; 'através' indica meio ou trajeto." }
+    ]
+  }
+];
+
+const PASS_RATIO = 0.7; // 70% de acerto para dominar o capítulo
+const STORAGE_KEY = "codice-ortografico-progress-v1";
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+let progress = loadProgress();
+let currentModuleIndex = null;
+let currentExIndex = 0;
+let currentCorrectCount = 0;
+let exResults = []; // 'pending' | 'ok' | 'fail'
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return MODULES.map(()=>({ attempted:false, mastered:false, score:0 }));
+}
+function saveProgress(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }catch(e){}
+}
+
+/* =========================================================
+   RENDER: MAPA
+   ========================================================= */
+function isUnlocked(i){
+  if(i===0) return true;
+  return progress[i-1].mastered;
+}
+
+function renderMap(){
+  const el = document.getElementById("map-nodes");
+  el.innerHTML = "";
+  MODULES.forEach((m, i)=>{
+    const unlocked = isUnlocked(i);
+    const mastered = progress[i].mastered;
+    const btn = document.createElement("button");
+    btn.className = "node " + (mastered ? "mastered" : (unlocked ? "unlocked" : "locked"));
+    btn.disabled = !unlocked;
+    btn.onclick = ()=> openModule(i);
+    const roman = ["I","II","III","IV","V","VI","VII"][i];
+    btn.innerHTML = `
+      <div class="node-num">${roman}</div>
+      <div class="node-body">
+        <p class="node-title">${m.title}</p>
+        <p class="node-cat">${m.category}</p>
+      </div>
+      ${ mastered
+          ? `<div class="seal">✓</div>`
+          : (unlocked
+              ? (progress[i].attempted ? `<span class="node-score">${progress[i].score}/${m.exercises.length}</span>` : `<span class="node-score">começar</span>`)
+              : `<span class="node-lock">🔒</span>`) }
+    `;
+    el.appendChild(btn);
+  });
+  updateXpBar();
+}
+
+function updateXpBar(){
+  const masteredCount = progress.filter(p=>p.mastered).length;
+  const pct = Math.round((masteredCount / MODULES.length) * 100);
+  document.getElementById("xp-icon").textContent = masteredCount + "/" + MODULES.length;
+  document.getElementById("xp-fill").style.width = pct + "%";
+  document.getElementById("xp-text").textContent = pct + "% do Códice dominado";
+}
+
+/* =========================================================
+   MÓDULO / EXERCÍCIOS
+   ========================================================= */
+function goToMap(){
+  document.getElementById("view-module").style.display = "none";
+  document.getElementById("view-map").style.display = "block";
+  renderMap();
+}
+
+function openModule(i){
+  currentModuleIndex = i;
+  currentExIndex = 0;
+  currentCorrectCount = 0;
+  exResults = MODULES[i].exercises.map(()=> "pending");
+
+  document.getElementById("view-map").style.display = "none";
+  document.getElementById("view-module").style.display = "block";
+  document.getElementById("results").classList.remove("show");
+  document.getElementById("ex-card").style.display = "block";
+
+  renderRuleCard();
+  renderExProgress();
+  renderExercise();
+}
+
+function renderRuleCard(){
+  const m = MODULES[currentModuleIndex];
+  const el = document.getElementById("rule-card");
+  el.innerHTML = `
+    <p class="rule-kicker">Capítulo ${["I","II","III","IV","V","VI","VII"][currentModuleIndex]} · ${m.category}</p>
+    <h2 class="rule-title">${m.title}</h2>
+    <p class="rule-text">${m.rule.text}</p>
+    <div class="rule-tip">💡 <span>${m.rule.tip}</span></div>
+    <div class="rule-examples">${m.rule.examples.map(x=>`<span class="example-chip">${x}</span>`).join("")}</div>
+  `;
+}
+
+function renderExProgress(){
+  const m = MODULES[currentModuleIndex];
+  const el = document.getElementById("ex-progress");
+  el.innerHTML = "";
+  m.exercises.forEach((_, i)=>{
+    const d = document.createElement("div");
+    let cls = "exdot";
+    if(i === currentExIndex) cls += " current";
+    else if(exResults[i] === "ok") cls += " done";
+    else if(exResults[i] === "fail") cls += " fail";
+    d.className = cls;
+    d.innerHTML = "<span></span>";
+    el.appendChild(d);
+  });
+}
+
+function renderExercise(){
+  const m = MODULES[currentModuleIndex];
+  const ex = m.exercises[currentExIndex];
+  const el = document.getElementById("ex-card");
+
+  const promptHtml = ex.display.includes("___")
+    ? ex.display.replace("___", `<span class="blank">?</span>`)
+    : ex.display;
+
+  el.innerHTML = `
+    <p class="ex-eyebrow">Exercício ${currentExIndex+1} de ${m.exercises.length}</p>
+    <p class="ex-prompt">${promptHtml}</p>
+    <div class="ex-options" id="ex-options">
+      ${ex.options.map(opt=>`<button class="opt" data-opt="${opt}">${opt}</button>`).join("")}
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="ex-nav"><button class="btn-primary" id="next-btn">Próximo →</button></div>
+  `;
+
+  document.querySelectorAll("#ex-options .opt").forEach(btn=>{
+    btn.addEventListener("click", ()=> handleAnswer(btn.dataset.opt));
+  });
+  document.getElementById("next-btn").addEventListener("click", advance);
+}
+
+function handleAnswer(chosen){
+  const m = MODULES[currentModuleIndex];
+  const ex = m.exercises[currentExIndex];
+  const isCorrect = chosen === ex.answer;
+
+  document.querySelectorAll("#ex-options .opt").forEach(btn=>{
+    btn.disabled = true;
+    if(btn.dataset.opt === ex.answer) btn.classList.add("correct");
+    else if(btn.dataset.opt === chosen) btn.classList.add("wrong");
+    else btn.classList.add("dim");
+  });
+
+  if(ex.display.includes("___")){
+    const blankEl = document.querySelector(".ex-prompt .blank");
+    if(blankEl) blankEl.textContent = ex.answer;
+  }
+
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback show " + (isCorrect ? "ok" : "no");
+  fb.innerHTML = `<span class="feedback-label">${isCorrect ? "Correto — a regra confirma" : "Vamos rever a regra"}</span>${ex.explanation}`;
+
+  exResults[currentExIndex] = isCorrect ? "ok" : "fail";
+  if(isCorrect) currentCorrectCount++;
+
+  renderExProgress();
+  document.getElementById("next-btn").classList.add("show");
+}
+
+function advance(){
+  const m = MODULES[currentModuleIndex];
+  if(currentExIndex < m.exercises.length - 1){
+    currentExIndex++;
+    renderExProgress();
+    renderExercise();
+  } else {
+    finishModule();
+  }
+}
+
+function finishModule(){
+  const m = MODULES[currentModuleIndex];
+  const total = m.exercises.length;
+  const ratio = currentCorrectCount / total;
+  const passed = ratio >= PASS_RATIO;
+
+  progress[currentModuleIndex] = {
+    attempted: true,
+    mastered: passed || progress[currentModuleIndex].mastered,
+    score: Math.max(currentCorrectCount, progress[currentModuleIndex].score || 0)
+  };
+  saveProgress();
+
+  document.getElementById("ex-card").style.display = "none";
+  const res = document.getElementById("results");
+  res.classList.add("show");
+
+  const isLast = currentModuleIndex === MODULES.length - 1;
+
+  res.innerHTML = `
+    <div class="seal-big">${passed ? "CAPÍTULO<br>DOMINADO" : `${currentCorrectCount}/${total}`}</div>
+    <h2>${passed ? "Regra consolidada" : "Ainda não consolidado"}</h2>
+    <p>${currentCorrectCount} de ${total} acertos (${Math.round(ratio*100)}%). ${passed ? "O próximo capítulo foi destravado." : `São necessários ${Math.ceil(total*PASS_RATIO)} acertos para destravar o próximo capítulo.`}</p>
+    <div class="results-actions">
+      <button class="btn-ghost" onclick="openModule(${currentModuleIndex})">↺ Refazer capítulo</button>
+      ${passed && !isLast ? `<button class="btn-primary show" onclick="openModule(${currentModuleIndex+1})">Próximo capítulo →</button>` : ""}
+      <button class="btn-ghost" onclick="goToMap()">Voltar ao Códice</button>
+    </div>
+  `;
+}
+
+/* =========================================================
+   GRIMÓRIO (modal de referência)
+   ========================================================= */
+function openGrimoire(){
+  const el = document.getElementById("grim-content");
+  const started = MODULES.map((m,i)=>({m,i})).filter(x=>progress[x.i].attempted || isUnlocked(x.i));
+  if(started.length === 0){
+    el.innerHTML = `<p style="color:var(--text-muted); font-size:13.5px;">Nenhum capítulo iniciado ainda. Comece pelo Capítulo I no Códice.</p>`;
+  } else {
+    el.innerHTML = started.map(x => `
+      <div class="grim-entry">
+        <h4>${["I","II","III","IV","V","VI","VII"][x.i]} · ${x.m.title}</h4>
+        <p>${x.m.rule.text.replace(/<\/?strong>/g,"")}</p>
+      </div>
+    `).join("");
+  }
+  document.getElementById("grim-veil").classList.add("show");
+}
+function closeGrimoire(){ document.getElementById("grim-veil").classList.remove("show"); }
+
+function confirmReset(){
+  if(confirm("Isso vai apagar todo o progresso salvo neste navegador. Deseja continuar?")){
+    progress = MODULES.map(()=>({ attempted:false, mastered:false, score:0 }));
+    saveProgress();
+    goToMap();
+  }
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+renderMap();
+</script>
+</body>
+</html>
