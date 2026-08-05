@@ -270,7 +270,7 @@
     <div>
       <p class="brand-eyebrow">Método sistemático de consolidação</p>
       <h1 class="title">Códice <em>Ortográfico</em></h1>
-      <p class="subtitle">Sete capítulos, cada um dedicado a uma regra ou regularidade da língua portuguesa. A ordem importa: domine um capítulo para destravar o próximo.</p>
+      <p class="subtitle">Sete capítulos, cada um dedicado a uma regra ou regularidade da língua portuguesa. Todos estão liberados — escolha por onde começar.</p>
     </div>
     <div class="top-actions">
       <button class="icon-btn" onclick="openGrimoire()">📖 Grimório de regras</button>
@@ -483,8 +483,7 @@ function saveProgress(){
    RENDER: MAPA
    ========================================================= */
 function isUnlocked(i){
-  if(i===0) return true;
-  return progress[i-1].mastered;
+  return true; // todos os capitulos ficam liberados; a escolha da ordem e livre
 }
 
 function renderMap(){
@@ -662,7 +661,7 @@ function finishModule(){
   res.innerHTML = `
     <div class="seal-big">${passed ? "CAPÍTULO<br>DOMINADO" : `${currentCorrectCount}/${total}`}</div>
     <h2>${passed ? "Regra consolidada" : "Ainda não consolidado"}</h2>
-    <p>${currentCorrectCount} de ${total} acertos (${Math.round(ratio*100)}%). ${passed ? "O próximo capítulo foi destravado." : `São necessários ${Math.ceil(total*PASS_RATIO)} acertos para destravar o próximo capítulo.`}</p>
+    <p>${currentCorrectCount} de ${total} acertos (${Math.round(ratio*100)}%). ${passed ? "Capítulo consolidado — o selo ficou registrado no Códice." : `São necessários ${Math.ceil(total*PASS_RATIO)} acertos para consolidar este capítulo.`}</p>
     <div class="results-actions">
       <button class="btn-ghost" onclick="openModule(${currentModuleIndex})">↺ Refazer capítulo</button>
       ${passed && !isLast ? `<button class="btn-primary show" onclick="openModule(${currentModuleIndex+1})">Próximo capítulo →</button>` : ""}
