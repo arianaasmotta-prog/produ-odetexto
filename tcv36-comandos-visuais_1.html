@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prancheta TCV-36</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Spectral:ital,wght@0,500;0,600;1,500&display=swap">
+<style>
+:root{
+  --ground:#EEF0F5; --surface:#FFFFFF; --surface-2:#F6F7FA; --surface-3:#EDEFF4;
+  --ink:#12161F; --ink-2:#49515F; --ink-3:#7A828F;
+  --line:#DBDFE8; --line-2:#C5CBD8;
+  --accent:#0E4F58; --accent-2:#12727F; --accent-soft:#DDEDEF; --on-accent:#FFFFFF;
+  --ok:#1B7A4B; --ok-soft:#DDF0E6;
+  --no:#AF2418; --no-soft:#FAE3E0;
+  --warn:#8C5A00; --warn-soft:#F6EAD2;
+  --shadow-1:0 1px 2px rgba(15,20,30,.06), 0 6px 18px rgba(15,20,30,.06);
+  --shadow-2:0 2px 6px rgba(15,20,30,.10), 0 18px 40px rgba(15,20,30,.10);
+  --radius:14px;
+  /* cores dos estímulos — constantes nos dois temas */
+  --pc-azul:#1F5FD0; --pc-laranja:#E0700A; --pc-roxo:#6B27D6; --pc-rosa:#CF1F68; --pc-marrom:#8A5A2B;
+  --board-bg:#FBFAF6; --board-line:#E4E1D6; --board-ink:#2A2A26;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0F131A; --surface:#171C25; --surface-2:#1D242E; --surface-3:#232B37;
+    --ink:#E8ECF3; --ink-2:#A7B0BF; --ink-3:#7C8595;
+    --line:#2A3240; --line-2:#3A4454;
+    --accent:#57B7C3; --accent-2:#7FD0D9; --accent-soft:#123840; --on-accent:#06232A;
+    --ok:#5FCB93; --ok-soft:#123122;
+    --no:#F08C80; --no-soft:#3A1712;
+    --warn:#E4B667; --warn-soft:#332612;
+    --shadow-1:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+    --shadow-2:0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0F131A; --surface:#171C25; --surface-2:#1D242E; --surface-3:#232B37;
+  --ink:#E8ECF3; --ink-2:#A7B0BF; --ink-3:#7C8595;
+  --line:#2A3240; --line-2:#3A4454;
+  --accent:#57B7C3; --accent-2:#7FD0D9; --accent-soft:#123840; --on-accent:#06232A;
+  --ok:#5FCB93; --ok-soft:#123122;
+  --no:#F08C80; --no-soft:#3A1712;
+  --warn:#E4B667; --warn-soft:#332612;
+  --shadow-1:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+  --shadow-2:0 2px 6px rgba(0,0,0,.5), 0 18px 40px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:Spectral,Georgia,"Times New Roman",serif;font-weight:600;line-height:1.2;text-wrap:balance;margin:0}
+p{margin:0 0 .8em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:6px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+
+/* ---------- estrutura ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 64px}
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:9px}
+.brand .sig{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--on-accent);background:var(--accent);padding:3px 8px;border-radius:6px}
+.brand .nm{font-family:Spectral,serif;font-size:17px;font-weight:600}
+.topbar .spacer{flex:1}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid transparent;padding:6px 12px;border-radius:999px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--ink-2)}
+.tab:hover{background:var(--surface-2);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent);font-weight:600}
+.iconbtn{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px;color:var(--ink-2)}
+.iconbtn:hover{border-color:var(--line-2);color:var(--ink)}
+
+.view{display:none;padding-top:22px}
+.view.on{display:block}
+
+/* ---------- botões ---------- */
+.btn{border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:transform .08s ease, background .15s ease}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:8px;font-weight:500}
+
+/* ---------- cartões ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-1)}
+.card-pad{padding:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.grid-2{grid-template-columns:1fr}}
+
+/* ---------- tela inicial ---------- */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:start;padding-top:26px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:14px}}
+.hero h1{font-size:clamp(28px,4.4vw,44px);letter-spacing:-.01em}
+.hero .lede{color:var(--ink-2);font-size:16.5px;max-width:56ch;margin-top:12px}
+.rule{height:1px;background:var(--line);margin:20px 0}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:.02em}
+.field input,.field select,.field textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent-2);outline:none}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr}}
+.mode-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+@media(max-width:520px){.mode-pick{grid-template-columns:1fr}}
+.mode-opt{text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px 14px;cursor:pointer}
+.mode-opt strong{display:block;font-size:14.5px}
+.mode-opt span{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.4;margin-top:3px}
+.mode-opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.checkline{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.checkline:last-child{border-bottom:0}
+.checkline input{margin-top:4px;width:17px;height:17px;accent-color:var(--accent)}
+.checkline span{font-size:13.5px;color:var(--ink-2)}
+
+/* ---------- aplicação ---------- */
+.apply{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:18px;align-items:start}
+@media(max-width:960px){
+  .apply{grid-template-columns:1fr}
+  .apply > .panel{display:contents}
+  .apply .cmd{order:1}
+  .apply .boardcol{order:2}
+  .apply .panel > .card{order:3}
+}
+@media(max-width:600px){
+  .brand .nm{display:none}
+  .topbar-in{flex-wrap:nowrap;gap:8px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{white-space:nowrap;padding:6px 9px;font-size:12.5px}
+}
+
+.board-shell{background:var(--board-bg);border:1px solid var(--board-line);border-radius:var(--radius);padding:18px 16px 14px;box-shadow:var(--shadow-1)}
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.board-head .eyebrow{color:#8A8778}
+.board{display:flex;flex-direction:column;gap:7px}
+.brow{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center;align-items:center;padding:4px;border-radius:10px}
+.brow.small{gap:8px}
+.cover{position:absolute;inset:-2px;border-radius:10px;background:repeating-linear-gradient(45deg,#E9E5D8,#E9E5D8 8px,#E3DFD0 8px,#E3DFD0 16px);border:1px solid var(--board-line);display:flex;align-items:center;justify-content:center;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#8A8778;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.brow.covered .cover{opacity:1;pointer-events:auto}
+.piece{background:none;border:0;padding:2px;cursor:pointer;border-radius:12px;line-height:0;transition:transform .12s ease, filter .12s ease}
+.piece:hover{transform:translateY(-2px) scale(1.03)}
+.piece:disabled{cursor:default;transform:none}
+.piece svg{display:block;filter:drop-shadow(0 2px 3px rgba(30,25,10,.22))}
+.piece.big svg{width:clamp(42px,6.2vw,64px);height:clamp(42px,6.2vw,64px)}
+.piece.small svg{width:clamp(26px,3.9vw,40px);height:clamp(26px,3.9vw,40px)}
+.piece.picked svg{filter:drop-shadow(0 8px 10px rgba(30,25,10,.35))}
+.piece.picked{transform:translateY(-6px) scale(1.06)}
+.piece.tapped svg{filter:drop-shadow(0 2px 3px rgba(30,25,10,.22)) brightness(1.06)}
+.piece .ring{fill:none;stroke:#2A2A26;stroke-width:0;opacity:0}
+.piece.tapped .ring{stroke-width:5;opacity:.85}
+.piece.moved{transition:transform .35s cubic-bezier(.2,.7,.3,1)}
+@media(prefers-reduced-motion:reduce){.piece,.piece.moved,.cover{transition:none}}
+.tapseq{position:absolute;top:-6px;right:-6px;background:var(--board-ink);color:#FBFAF6;font-size:10.5px;font-weight:600;border-radius:999px;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.piece-wrap{position:relative;display:inline-block;line-height:0}
+
+/* ---------- painel ---------- */
+.panel{display:flex;flex-direction:column;gap:14px;position:sticky;top:64px}
+@media(max-width:960px){.panel{position:static}}
+.cmd{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow-2);overflow:hidden}
+.cmd-top{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-2);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.cmd-top .n{font-family:"IBM Plex Mono",monospace;background:var(--accent);color:var(--on-accent);border-radius:6px;padding:2px 7px;letter-spacing:0}
+#cmdTimer{transition:color .15s ease}
+#cmdTimer.stopped{color:var(--accent);font-weight:600;letter-spacing:.02em}
+#cmdTimer.stopped::after{content:" ■";font-size:9px;vertical-align:middle}
+.cmd-body{padding:16px 16px 14px}
+.cmd-text{font-family:Spectral,serif;font-size:clamp(20px,2.6vw,26px);line-height:1.28;letter-spacing:-.01em}
+.cmd-text.hidden-text{filter:blur(7px);user-select:none}
+.cmd-meta{display:flex;gap:12px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--ink-3)}
+.cmd-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 16px}
+.cmd-actions .full{grid-column:1/-1}
+.statusline{display:flex;align-items:center;gap:8px;padding:9px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2);background:var(--surface-2)}
+.dotpulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.dotpulse{animation:none;opacity:.8}}
+.fb{display:none;padding:10px 16px;font-weight:600;font-size:14px;border-top:1px solid var(--line)}
+.fb.ok{display:block;background:var(--ok-soft);color:var(--ok)}
+.fb.no{display:block;background:var(--no-soft);color:var(--no)}
+
+.trail{display:flex;flex-direction:column;gap:9px}
+.trailrow{display:flex;align-items:center;gap:8px}
+.trailrow .lbl{font-size:11px;font-weight:700;color:var(--ink-3);width:58px;letter-spacing:.06em;text-transform:uppercase}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dot{width:15px;height:15px;border-radius:5px;background:var(--surface-3);border:1px solid var(--line);font-size:0}
+.dot.hit{background:var(--ok);border-color:var(--ok)}
+.dot.miss{background:var(--no);border-color:var(--no)}
+.dot.now{box-shadow:0 0 0 2px var(--accent);border-color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.kpi .v{font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);font-weight:600}
+
+/* ---------- resultados ---------- */
+.res-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.hero-num{font-family:"IBM Plex Mono",monospace;font-size:clamp(44px,8vw,68px);font-weight:600;line-height:1;letter-spacing:-.02em}
+.hero-num small{font-size:.32em;color:var(--ink-3);font-weight:500;letter-spacing:.02em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px;box-shadow:var(--shadow-1)}
+.tile .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-3);font-weight:700}
+.tile .v{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12.5px;color:var(--ink-2)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;border:1px solid transparent}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.pill.no{background:var(--no-soft);color:var(--no);border-color:color-mix(in srgb,var(--no) 35%,transparent)}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.pill.neutral{background:var(--surface-3);color:var(--ink-2);border-color:var(--line)}
+
+.chart{display:flex;flex-direction:column;gap:11px;margin-top:6px}
+.bar-row{display:grid;grid-template-columns:132px 1fr 62px;align-items:center;gap:10px}
+.bar-row .name{font-size:12.5px;color:var(--ink-2);font-weight:500}
+.bar-track{position:relative;height:16px;background:var(--surface-3);border-radius:4px;overflow:hidden}
+.bar-fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:0 4px 4px 0;transition:width .5s ease}
+.bar-row .val{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.bar-row{grid-template-columns:98px 1fr 54px}}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);font-weight:700;background:var(--surface-2);position:sticky;top:0}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.miss td{background:color-mix(in srgb,var(--no-soft) 55%,transparent)}
+
+/* ---------- conteúdo textual ---------- */
+.prose{max-width:70ch}
+.prose h2{font-size:24px;margin:26px 0 8px}
+.prose h3{font-size:17.5px;margin:20px 0 6px;font-family:"IBM Plex Sans",sans-serif;font-weight:700}
+.prose p,.prose li{color:var(--ink-2)}
+.prose ul,.prose ol{padding-left:19px;margin:0 0 12px}
+.prose li{margin-bottom:5px}
+.prose strong{color:var(--ink)}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 15px;border-radius:0 10px 10px 0;margin:14px 0;color:var(--ink-2);font-size:14px}
+.callout strong{color:var(--ink)}
+.legend-pieces{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
+.legend-pieces .lp{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2)}
+.legend-pieces .sw{width:16px;height:16px;border-radius:4px}
+footer.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+
+@media print{
+  .topbar,.no-print,.panel,.board-shell{display:none !important}
+  body{background:#fff;color:#000}
+  .view{display:none !important}
+  .view.on{display:block !important}
+  .card,.tile,.tablewrap{box-shadow:none;border-color:#bbb}
+}
+</style>
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="topbar-in">
+    <div class="brand"><span class="sig">TCV-36</span><span class="nm">Prancheta de Comandos Visuais</span></div>
+    <div class="spacer"></div>
+    <nav class="tabs" role="tablist" aria-label="Seções">
+      <button class="tab" role="tab" aria-selected="true" data-view="inicio">Início</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="aplicacao">Aplicação</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="resultados">Resultados</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="fundamentacao">Fundamentação</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="manual">Manual</button>
+    </nav>
+    <button class="iconbtn" id="themeBtn" title="Alternar tema claro/escuro">Tema</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ INÍCIO ============ -->
+<section class="view on" id="view-inicio">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Instrumento interativo de compreensão verbal receptiva</span>
+      <h1>Teste de Comandos Visuais — 36 itens</h1>
+      <p class="lede">Estrutura paralela à forma reduzida do <em>Token Test</em> (De Renzi &amp; Faglioni, 1978), com estímulos redesenhados: cinco figuras (triângulo, coração, estrela, lua e nuvem) em quatro cores, dois tamanhos, seis partes de complexidade crescente. Correção automática item a item, cronometragem, análise qualitativa de erros e relatório imprimível.</p>
+      <div class="legend-pieces">
+        <span class="lp"><span class="sw" style="background:var(--pc-azul)"></span>azul</span>
+        <span class="lp"><span class="sw" style="background:var(--pc-laranja)"></span>laranja</span>
+        <span class="lp"><span class="sw" style="background:var(--pc-roxo)"></span>roxo</span>
+        <span class="lp"><span class="sw" style="background:var(--pc-rosa)"></span>rosa</span>
+      </div>
+      <div class="callout"><strong>Antes de aplicar:</strong> o TCV-36 é um recurso interativo de observação clínica e de estimulação. Ele reproduz a lógica, as regras e os objetivos do Token Test, mas <strong>não possui normatização própria</strong>. Os percentis exibidos nos resultados pertencem ao Token Test reduzido (Malloy-Diniz et al., 2007) e servem apenas como <strong>referência qualitativa</strong> de comparação — jamais como classificação diagnóstica.</div>
+    </div>
+
+    <div class="card card-pad">
+      <span class="eyebrow">Identificação</span>
+      <div class="form-grid" style="margin-top:10px">
+        <div class="field" style="grid-column:1/-1"><label for="f-nome">Nome do avaliado</label><input id="f-nome" type="text" placeholder="Nome completo"></div>
+        <div class="field"><label for="f-idade">Idade</label>
+          <select id="f-idade">
+            <option value="">Selecione</option>
+            <option value="6">6 anos</option><option value="7">7 anos</option>
+            <option value="8">8 anos</option><option value="9">9 anos</option>
+            <option value="10">10 anos</option><option value="11">11 anos ou mais</option>
+          </select></div>
+        <div class="field"><label for="f-serie">Ano/série</label><input id="f-serie" type="text" placeholder="Ex.: 3º ano"></div>
+        <div class="field"><label for="f-data">Data</label><input id="f-data" type="date"></div>
+        <div class="field"><label for="f-aplic">Aplicador(a)</label><input id="f-aplic" type="text" placeholder="Nome / registro"></div>
+      </div>
+
+      <div class="rule"></div>
+      <span class="eyebrow">Modo de uso</span>
+      <div class="mode-pick">
+        <button class="mode-opt" id="mode-aval" aria-pressed="true"><strong>Avaliação</strong><span>Sem feedback ao avaliado. Cronometra, pontua 0/1 e gera relatório.</span></button>
+        <button class="mode-opt" id="mode-trein" aria-pressed="false"><strong>Treino</strong><span>Feedback imediato, repetição livre do item e reforço visual.</span></button>
+      </div>
+
+      <div class="rule"></div>
+      <span class="eyebrow">Sondagem de pré-requisitos</span>
+      <p style="font-size:13px;color:var(--ink-2);margin:8px 0 4px">Aponte as peças e confirme cada reconhecimento antes de iniciar. Falha aqui invalida a interpretação do teste.</p>
+      <label class="checkline"><input type="checkbox" id="pre1"><span>Nomeia ou aponta corretamente as cinco <strong>figuras</strong> (triângulo, coração, estrela, lua e nuvem).</span></label>
+      <label class="checkline"><input type="checkbox" id="pre2"><span>Nomeia ou aponta corretamente as quatro <strong>cores</strong> (azul, laranja, roxo e rosa).</span></label>
+      <label class="checkline"><input type="checkbox" id="pre3"><span>Discrimina <strong>grande</strong> e <strong>pequeno</strong>.</span></label>
+      <label class="checkline"><input type="checkbox" id="pre4"><span>Acuidade auditiva e visual sem queixa no momento; ambiente livre de distratores.</span></label>
+
+      <div class="rule"></div>
+      <div class="form-grid">
+        <label class="checkline" style="border:0;padding:0"><input type="checkbox" id="opt-audio" checked><span>Ler o comando em voz sintetizada (além da leitura do aplicador)</span></label>
+        <label class="checkline" style="border:0;padding:0"><input type="checkbox" id="opt-blur"><span>Ocultar o texto do comando na tela (só o aplicador lê)</span></label>
+        <label class="checkline" style="border:0;padding:0;grid-column:1/-1"><input type="checkbox" id="opt-auto" checked><span>Aceitar <strong>autocorreção espontânea</strong>: se o avaliado toca uma peça, percebe o engano e corrige sem ajuda, o item conta como acerto e a autocorreção fica registrada. Não vale para os itens de inibição, disjunção e velocidade.</span></label>
+      </div>
+      <button class="btn primary" id="startBtn" style="width:100%;margin-top:14px">Iniciar aplicação</button>
+      <p id="startWarn" style="font-size:12.5px;color:var(--warn);margin:8px 0 0;display:none"></p>
+    </div>
+  </div>
+
+  <footer class="foot">Estrutura de referência: forma reduzida de 36 itens do Token Test (De Renzi &amp; Faglioni, 1978), normatizada para crianças brasileiras de 7 a 10 anos por Malloy-Diniz LF, Bentes RC, Figueiredo PM, Brandão-Bretas D, Costa-Abrantes S, Parizzi AM, Borges-Leite W, Salgado JV. <em>Rev Neurol</em> 2007;44(5):275-80.</footer>
+</section>
+
+<!-- ============ APLICAÇÃO ============ -->
+<section class="view" id="view-aplicacao">
+  <div class="apply">
+    <div class="boardcol">
+      <div class="board-shell">
+        <div class="board-head">
+          <span class="eyebrow" id="boardScope">Todas as peças expostas</span>
+          <span class="eyebrow" id="boardMode">Modo avaliação</span>
+        </div>
+        <div class="board" id="board"></div>
+      </div>
+      <div class="card card-pad no-print" style="margin-top:14px">
+        <span class="eyebrow">Registro do item</span>
+        <div class="field" style="margin-top:8px"><label for="obs">Observação qualitativa (opcional — postura, autocorreção, impulsividade, pedido de repetição)</label><textarea id="obs" rows="2" placeholder="Anotar antes de avançar"></textarea></div>
+      </div>
+    </div>
+
+    <aside class="panel no-print">
+      <div class="cmd">
+        <div class="cmd-top"><span class="n" id="cmdN">01</span><span id="cmdPart">Parte A</span><span class="spacer" style="flex:1"></span><span class="mono" id="cmdTimer">0,0 s</span></div>
+        <div class="cmd-body">
+          <div class="cmd-text" id="cmdText">Pronto para começar.</div>
+          <div class="cmd-meta"><span id="cmdHint">Leia o comando uma única vez, em ritmo natural.</span></div>
+        </div>
+        <div class="cmd-actions">
+          <button class="btn sm" id="btnAudio">Ouvir comando</button>
+          <button class="btn sm" id="btnRepeat">Repetir (registra)</button>
+          <button class="btn sm ghost full" id="btnNoResp">Registrar item agora</button>
+          <button class="btn sm full" id="btnRedo" style="display:none">Refazer este item</button>
+          <button class="btn primary full" id="btnNext" style="display:none">Próximo item</button>
+        </div>
+        <div class="fb" id="fb"></div>
+        <div class="statusline"><span class="dotpulse" id="pulse"></span><span id="status">Aguardando o toque do avaliado.</span></div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="kpis">
+          <div class="kpi"><div class="v" id="kScore">0</div><div class="k">Acertos</div></div>
+          <div class="kpi"><div class="v" id="kProg">0/36</div><div class="k">Itens</div></div>
+          <div class="kpi"><div class="v" id="kTime">0:00</div><div class="k">Tempo em tarefa</div></div>
+        </div>
+        <div class="rule"></div>
+        <div class="trail" id="trail"></div>
+        <div class="rule"></div>
+        <button class="btn sm ghost" id="btnFinish" style="width:100%">Encerrar e ver resultados</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ RESULTADOS ============ -->
+<section class="view" id="view-resultados">
+  <div id="resEmpty" class="card card-pad">
+    <h2>Nenhuma aplicação registrada ainda</h2>
+    <p style="color:var(--ink-2);margin-top:8px">Conclua uma aplicação na aba <strong>Aplicação</strong> para gerar o relatório com escore total, desempenho por parte, perfil de erros e comparação referencial por idade.</p>
+  </div>
+  <div id="resContent" style="display:none"></div>
+</section>
+
+<!-- ============ FUNDAMENTAÇÃO ============ -->
+<section class="view" id="view-fundamentacao">
+  <div class="prose">
+    <span class="eyebrow">Análise do instrumento de origem</span>
+    <h2 style="margin-top:6px">O que o Token Test avalia e como o TCV-36 preserva essa lógica</h2>
+
+    <h3>Objetivo</h3>
+    <p>Avaliar a <strong>compreensão da linguagem oral (linguagem receptiva)</strong> em condições de baixa redundância semântica: os comandos não são previsíveis pelo contexto, de modo que o desempenho depende exclusivamente do processamento fonológico, lexical, sintático e da retenção da mensagem. É um instrumento sensível a alterações discretas de compreensão que passam despercebidas na conversa espontânea.</p>
+
+    <h3>Habilidades exigidas item a item</h3>
+    <ul>
+      <li><strong>Discriminação perceptiva de atributos:</strong> forma, cor e tamanho — e o cruzamento simultâneo desses atributos.</li>
+      <li><strong>Vocabulário receptivo:</strong> reconhecer o rótulo verbal e mapeá-lo no estímulo correspondente.</li>
+      <li><strong>Memória operacional verbal:</strong> reter unidades de informação crescentes (de 1 até 6 elementos críticos por comando) enquanto executa a ação.</li>
+      <li><strong>Processamento sintático:</strong> preposições e relações espaciais (<em>em cima de, perto de, entre</em>), conectivos (<em>e, ou, com</em>), negação, condicional, exclusão (<em>exceto</em>) e correção da mensagem (<em>não!, em vez de, além de</em>).</li>
+      <li><strong>Funções executivas:</strong> controle inibitório (não responder a um enunciado condicional falso; abandonar uma resposta já iniciada), planejamento da sequência motora e controle de velocidade (<em>lentamente / rapidamente</em>).</li>
+      <li><strong>Atenção sustentada e seletiva</strong> ao longo de 36 comandos.</li>
+    </ul>
+
+    <h3>Formato e material</h3>
+    <p>No teste original, vinte peças resultantes do cruzamento de <strong>2 formas × 5 cores × 2 tamanhos</strong>, dispostas em quatro fileiras (grandes acima, pequenas abaixo). No TCV-36, quarenta peças resultantes de <strong>5 figuras × 4 cores × 2 tamanhos</strong>, em oito fileiras — quatro de peças grandes e quatro de pequenas, uma cor por fileira, com a ordem das figuras variando entre as fileiras. Trinta e seis comandos distribuídos em <strong>seis partes</strong>. Nas partes B, D e F as peças pequenas são cobertas: só as grandes ficam disponíveis, o que retira o atributo tamanho e desloca a demanda para a sintaxe.</p>
+
+    <div class="tablewrap" style="margin:12px 0">
+      <table>
+        <thead><tr><th>Parte</th><th>Itens</th><th>Peças expostas</th><th>Demanda crítica</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td class="num">1–7</td><td>Todas</td><td>Um atributo isolado (forma, cor ou tamanho)</td></tr>
+          <tr><td>B</td><td class="num">8–11</td><td>Só grandes</td><td>Dois atributos combinados (cor + forma)</td></tr>
+          <tr><td>C</td><td class="num">12–15</td><td>Todas</td><td>Três atributos (tamanho + cor + forma)</td></tr>
+          <tr><td>D</td><td class="num">16–19</td><td>Só grandes</td><td>Dois elementos × dois atributos (4 unidades)</td></tr>
+          <tr><td>E</td><td class="num">20–23</td><td>Todas</td><td>Dois elementos × três atributos (6 unidades)</td></tr>
+          <tr><td>F</td><td class="num">24–36</td><td>Só grandes</td><td>Complexidade sintática e executiva, não de carga</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Regras de aplicação preservadas no TCV-36</h3>
+    <ol>
+      <li>Aplicação individual, em ambiente sem distratores auditivos ou visuais.</li>
+      <li>Verificar antes o reconhecimento de formas, cores e tamanhos — sem esse pré-requisito o teste não é interpretável.</li>
+      <li>Cada comando é enunciado <strong>uma única vez</strong>, em ritmo natural, sem ênfase prosódica em palavras-chave e <strong>sem pistas</strong> (olhar, gesto, pausa) — o estudo brasileiro atribui parte da diferença com amostras estrangeiras justamente ao fornecimento de dicas durante a aplicação.</li>
+      <li>Não há feedback de acerto ou erro durante a aplicação, apenas incentivo neutro.</li>
+      <li>Dentro de cada parte todos os itens têm o mesmo nível de dificuldade; entre as partes a dificuldade cresce de forma cumulativa.</li>
+      <li><strong>Pontuação:</strong> 1 ponto por comando executado integralmente correto, 0 quando qualquer elemento falha. Escore máximo = 36. Repetições solicitadas são registradas como dado qualitativo.</li>
+      <li>Não há critério de interrupção por erros consecutivos: aplica-se a série completa.</li>
+    </ol>
+
+    <h3>Dados normativos de referência — Token Test reduzido</h3>
+    <p>Amostra de 101 crianças brasileiras (51 meninas, 50 meninos) de 7 a 10 anos, escolarizadas, com desempenho no Raven acima do percentil 25. Não houve diferença entre os sexos; houve efeito significativo da idade (crianças de 10 anos superiores às de 7 e 8 anos).</p>
+    <div class="tablewrap" style="margin:12px 0">
+      <table>
+        <thead><tr><th>Idade</th><th>Média (DP)</th><th>P10</th><th>P25</th><th>P50</th><th>P75</th><th>P90</th></tr></thead>
+        <tbody>
+          <tr><td>7 anos</td><td class="num">30,0 (2,6)</td><td class="num">26</td><td class="num">28</td><td class="num">31</td><td class="num">33</td><td class="num">34</td></tr>
+          <tr><td>8 anos</td><td class="num">31,0 (3,1)</td><td class="num">26</td><td class="num">28</td><td class="num">32</td><td class="num">34</td><td class="num">35</td></tr>
+          <tr><td>9 anos</td><td class="num">32,0 (2,3)</td><td class="num">29</td><td class="num">32</td><td class="num">33</td><td class="num">34</td><td class="num">34</td></tr>
+          <tr><td>10 anos</td><td class="num">33,0 (2,1)</td><td class="num">30</td><td class="num">31</td><td class="num">33</td><td class="num">35</td><td class="num">36</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13px">O Token Test correlacionou-se significativamente com fluência verbal semântica (r = 0,325 a 0,395; p ≤ 0,001) e com nomeação por confronto visual (r = 0,318; p = 0,001), o que sustenta a leitura conjunta de compreensão, evocação e nomeação em uma avaliação de linguagem.</p>
+
+    <h3>O que mudou no TCV-36</h3>
+    <ul>
+      <li><strong>Figuras:</strong> círculo e quadrado → <strong>triângulo, coração, estrela, lua e nuvem</strong>. Cinco figuras familiares, de nomeação imediata e silhuetas inconfundíveis entre si nos dois tamanhos.</li>
+      <li><strong>Cores:</strong> vermelho, preto, amarelo, branco e verde → <strong>azul, laranja, roxo e rosa</strong>. Nenhuma cor do conjunto original foi mantida, o que elimina o efeito de familiaridade em reaplicações e permite usar o instrumento como forma paralela.</li>
+      <li><strong>Comandos:</strong> os 36 enunciados foram reescritos com o novo léxico, mantendo item a item a mesma operação linguística e a mesma carga de unidades de informação.</li>
+      <li><strong>Condicional falsa (item 29):</strong> o original cita uma cor ausente do conjunto (azul); aqui a cor ausente é o <strong>verde</strong> — a resposta correta continua sendo <em>não agir</em>.</li>
+      <li><strong>Campo de busca ampliado:</strong> quarenta alternativas em vez de vinte. A operação linguística de cada item é a mesma, mas a demanda de <strong>atenção seletiva e varredura visual</strong> é maior que a do Token Test. Esse é o principal motivo pelo qual os percentis de referência devem ser lidos apenas como orientação qualitativa, nunca como classificação.</li>
+      <li><strong>Execução:</strong> comandos de manipulação da Parte F (colocar em cima, afastar, aproximar, colocar entre) foram convertidos para seleção sequencial por clique — toca-se primeiro a peça que se move e depois a(s) peça(s) de referência; o sistema anima o deslocamento. A relação espacial exigida permanece sendo processada, mas a resposta motora fina foi retirada.</li>
+      <li><strong>Registro:</strong> pontuação, latência de resposta, tempo por item, repetições solicitadas e classificação automática do tipo de erro.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ MANUAL ============ -->
+<section class="view" id="view-manual">
+  <div class="prose">
+    <span class="eyebrow">Manual de uso</span>
+    <h2 style="margin-top:6px">Como aplicar, corrigir e interpretar</h2>
+
+    <h3>1. Preparação</h3>
+    <ul>
+      <li>Preencha a identificação e faça a sondagem de pré-requisitos na aba Início.</li>
+      <li>Escolha o modo: <strong>Avaliação</strong> (sem feedback, gera relatório) ou <strong>Treino</strong> (feedback imediato, item repetível).</li>
+      <li>Se quiser que a criança não leia os enunciados, marque <em>Ocultar o texto do comando</em>: o texto aparece desfocado e é revelado ao aplicador ao passar o cursor ou tocar sobre ele.</li>
+      <li>Posicione a tela de modo que o avaliado alcance todas as peças. Em tablet, use orientação horizontal.</li>
+    </ul>
+
+    <h3>2. Durante a aplicação</h3>
+    <ul>
+      <li>Leia o comando uma única vez, em voz natural. A leitura sintetizada é apoio, não substitui a leitura do aplicador.</li>
+      <li>As peças pequenas são cobertas automaticamente nas partes B, D e F.</li>
+      <li><strong>Encerramento do item:</strong> o sistema só fecha o item sozinho depois que o avaliado completa o número de elementos que o comando exige — e ainda espera dois segundos, para capturar toques excedentes. Enquanto faltar elemento, ele aguarda o tempo que for necessário: não há limite para a busca visual da criança. Quando o avaliado parar sem completar (ou não responder), use <em>Registrar item agora</em>; é ele também que registra o item de condicional falsa, cuja resposta correta é não tocar em nada.</li>
+      <li><strong>Retoque e toque duplo:</strong> tocar duas vezes na mesma peça não gera erro. Toques repetidos na mesma peça ficam registrados como observação, não como elemento a mais.</li>
+      <li><strong>Autocorreção:</strong> com a opção ativada na tela inicial, o avaliado que toca uma peça, percebe o engano e corrige sozinho pontua como acerto, com a autocorreção registrada no relatório. A regra não se aplica aos itens 27 (disjunção), 29 (condicional), 31 (velocidade), 34 e 35 (inibição), em que o toque inicial é justamente o dado clínico.</li>
+      <li>No modo treino, <em>Refazer este item</em> reapresenta o mesmo comando para nova tentativa.</li>
+      <li><strong>Repetir (registra)</strong> reapresenta o comando, zera os toques do item e marca a repetição no relatório. Repetição é dado clínico: registre por que foi solicitada.</li>
+      <li><strong>Cronometragem:</strong> o cronômetro do item para no exato instante do primeiro toque e não volta a correr naquele item — nem com toques adicionais, nem durante a janela de resposta. O relógio de sessão também fica parado enquanto o item está registrado e só volta a contar quando o comando seguinte é apresentado. O relatório traz as duas medidas: <em>latência</em> (intervalo entre o fim do comando e o primeiro toque) e <em>execução</em> (do fim do comando ao último toque).</li>
+      <li>Anote observações qualitativas no campo abaixo do tabuleiro antes de avançar.</li>
+    </ul>
+
+    <h3>3. Correção automática</h3>
+    <ul>
+      <li>1 ponto por comando integralmente correto; 0 ponto se houver omissão, acréscimo, troca de atributo ou violação da relação exigida.</li>
+      <li>Nos comandos com dois elementos ligados por <em>e</em>, a ordem dos toques não penaliza, mas a inversão fica registrada como observação.</li>
+      <li>No comando com <em>ou</em>, acerta quem toca <strong>apenas uma</strong> das duas peças.</li>
+      <li>No comando de velocidade, exige-se a sequência correta dos dois conjuntos <strong>e</strong> intervalo médio maior no conjunto pedido como lento.</li>
+      <li>Nos comandos de correção (<em>Não! …</em> / <em>Em vez de…</em>), só a peça final conta; tocar a primeira peça caracteriza falha inibitória e é registrada como tal.</li>
+    </ul>
+
+    <h3>4. Leitura dos resultados</h3>
+    <ul>
+      <li><strong>Escore total</strong> comparado, apenas como referência qualitativa, aos percentis do Token Test reduzido para a idade.</li>
+      <li><strong>Perfil por parte:</strong> queda concentrada em D e E aponta sobrecarga de memória operacional verbal; queda concentrada em F aponta processamento sintático e controle inibitório; erros já em A e B pedem investigação de vocabulário receptivo e discriminação perceptiva.</li>
+      <li><strong>Tipo de erro:</strong> predomínio de erro de cor ou forma sugere falha lexical ou perceptiva; omissão do segundo elemento sugere limite de retenção; erro relacional sugere dificuldade sintática.</li>
+      <li><strong>Latência elevada com acerto</strong> sugere processamento lento preservado na precisão — dado relevante para adequação de tempo em sala de aula.</li>
+    </ul>
+
+    <div class="callout"><strong>Limite de uso.</strong> O TCV-36 não substitui instrumentos normatizados nem fundamenta diagnóstico isoladamente. Use-o como observação clínica estruturada, dentro de uma avaliação que inclua anamnese, desempenho acadêmico e demais instrumentos, ou como recurso de estimulação da compreensão verbal.</div>
+
+    <h3>5. Sugestões de intervenção derivadas do desempenho</h3>
+    <ul>
+      <li><strong>Carga de memória (partes D e E):</strong> comandos segmentados com apoio visual, treino de repetição subvocal, aumento gradual de unidades por enunciado, uso de pistas de organização (primeiro… depois…).</li>
+      <li><strong>Sintaxe e relações espaciais (parte F):</strong> trabalho explícito com preposições em situação concreta, contraste de conectivos (<em>e / ou / com</em>), jogos de negação e exclusão.</li>
+      <li><strong>Controle inibitório:</strong> atividades de mudança de regra no meio da tarefa, comandos com correção intencional, jogos do tipo pare-siga.</li>
+      <li><strong>Vocabulário receptivo:</strong> nomeação por confronto visual, categorização semântica e fluência verbal por categoria, associando compreensão e evocação.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+<script>
+(function(){
+"use strict";
+
+/* ===================== PEÇAS ===================== */
+var COLOR_HEX = {azul:"#1F5FD0", laranja:"#E0700A", roxo:"#6B27D6", rosa:"#CF1F68"};
+var SHAPES = {
+  tri:{tag:"polygon", attr:"points", val:"50,6 95,92 5,92"},
+  coracao:{tag:"path", attr:"d", val:"M50,93 C22,73 3,54 3,34 C3,17 16,6 30,6 C39,6 46,11 50,19 C54,11 61,6 70,6 C84,6 97,17 97,34 C97,54 78,73 50,93 Z"},
+  estrela:{tag:"polygon", attr:"points", val:"50.0,4.0 61.8,35.8 95.7,37.2 69.0,58.2 78.2,90.8 50.0,72.0 21.8,90.8 31.0,58.2 4.3,37.2 38.2,35.8"},
+  lua:{tag:"path", attr:"d", val:"M68,7 A46,46 0 1 0 68,93 A36,36 0 1 1 68,7 Z"},
+  nuvem:{tag:"path", attr:"d", val:"M26,86 C12,86 2,75 2,62 C2,50 11,40 23,38 C27,24 39,14 54,14 C69,14 82,25 85,40 C94,44 99,52 99,62 C99,75 89,86 76,86 Z"}
+};
+var SHAPE_NAME = {tri:"triângulo", coracao:"coração", estrela:"estrela", lua:"lua", nuvem:"nuvem"};
+var SHAPE_GEN = {tri:"m", coracao:"m", estrela:"f", lua:"f", nuvem:"f"};
+var ROWS = [
+  {size:"g", color:"azul",    shapes:["estrela","coracao","nuvem","tri","lua"]},
+  {size:"g", color:"laranja", shapes:["nuvem","lua","tri","estrela","coracao"]},
+  {size:"g", color:"roxo",    shapes:["tri","nuvem","coracao","lua","estrela"]},
+  {size:"g", color:"rosa",    shapes:["lua","estrela","tri","coracao","nuvem"]},
+  {size:"p", color:"azul",    shapes:["coracao","tri","lua","nuvem","estrela"]},
+  {size:"p", color:"laranja", shapes:["estrela","nuvem","coracao","lua","tri"]},
+  {size:"p", color:"roxo",    shapes:["lua","coracao","estrela","tri","nuvem"]},
+  {size:"p", color:"rosa",    shapes:["nuvem","lua","estrela","coracao","tri"]}
+];
+function P(size, shape, color){ return size + "-" + shape + "-" + color; }
+function parseId(id){ var a = id.split("-"); return {size:a[0], shape:a[1], color:a[2]}; }
+function pieceLabel(id){
+  var p = parseId(id);
+  var t = p.size === "g" ? "grande" : (SHAPE_GEN[p.shape] === "f" ? "pequena" : "pequeno");
+  var c = p.color === "roxo" && SHAPE_GEN[p.shape] === "f" ? "roxa" : p.color;
+  return SHAPE_NAME[p.shape] + " " + c + " " + t;
+}
+
+/* ===================== BANCO DE 36 COMANDOS ===================== */
+var ITEMS = [
+  {n:1, part:"A", scope:"todas", kind:"attr", attr:{shape:"estrela"}, text:"Toque em uma estrela"},
+  {n:2, part:"A", scope:"todas", kind:"attr", attr:{shape:"coracao"}, text:"Toque em um coração"},
+  {n:3, part:"A", scope:"todas", kind:"attr", attr:{color:"rosa"}, text:"Toque em uma peça rosa"},
+  {n:4, part:"A", scope:"todas", kind:"attr", attr:{shape:"nuvem"}, text:"Toque em uma nuvem"},
+  {n:5, part:"A", scope:"todas", kind:"attr", attr:{size:"p"}, text:"Toque em uma peça pequena"},
+  {n:6, part:"A", scope:"todas", kind:"attr", attr:{color:"laranja"}, text:"Toque em uma peça laranja"},
+  {n:7, part:"A", scope:"todas", kind:"attr", attr:{shape:"lua"}, text:"Toque em uma lua"},
+
+  {n:8,  part:"B", scope:"grandes", kind:"exact", expect:[P("g","estrela","laranja")], text:"Toque em uma estrela laranja"},
+  {n:9,  part:"B", scope:"grandes", kind:"exact", expect:[P("g","coracao","roxo")], text:"Toque em um coração roxo"},
+  {n:10, part:"B", scope:"grandes", kind:"exact", expect:[P("g","nuvem","azul")], text:"Toque em uma nuvem azul"},
+  {n:11, part:"B", scope:"grandes", kind:"exact", expect:[P("g","tri","rosa")], text:"Toque em um triângulo rosa"},
+
+  {n:12, part:"C", scope:"todas", kind:"exact", expect:[P("p","lua","azul")], text:"Toque em uma lua azul pequena"},
+  {n:13, part:"C", scope:"todas", kind:"exact", expect:[P("g","estrela","rosa")], text:"Toque em uma estrela rosa grande"},
+  {n:14, part:"C", scope:"todas", kind:"exact", expect:[P("g","tri","laranja")], text:"Toque em um triângulo laranja grande"},
+  {n:15, part:"C", scope:"todas", kind:"exact", expect:[P("p","nuvem","roxo")], text:"Toque em uma nuvem roxa pequena"},
+
+  {n:16, part:"D", scope:"grandes", kind:"set", expect:[P("g","estrela","roxo"), P("g","tri","rosa")], text:"Toque na estrela roxa e no triângulo rosa"},
+  {n:17, part:"D", scope:"grandes", kind:"set", expect:[P("g","lua","laranja"), P("g","nuvem","azul")], text:"Toque na lua laranja e na nuvem azul"},
+  {n:18, part:"D", scope:"grandes", kind:"set", expect:[P("g","coracao","azul"), P("g","estrela","rosa")], text:"Toque no coração azul e na estrela rosa"},
+  {n:19, part:"D", scope:"grandes", kind:"set", expect:[P("g","nuvem","roxo"), P("g","coracao","laranja")], text:"Toque na nuvem roxa e no coração laranja"},
+
+  {n:20, part:"E", scope:"todas", kind:"set", expect:[P("g","estrela","azul"), P("p","tri","rosa")], text:"Toque na estrela azul grande e no triângulo rosa pequeno"},
+  {n:21, part:"E", scope:"todas", kind:"set", expect:[P("p","nuvem","laranja"), P("g","coracao","roxo")], text:"Toque na nuvem laranja pequena e no coração roxo grande"},
+  {n:22, part:"E", scope:"todas", kind:"set", expect:[P("g","lua","rosa"), P("g","estrela","laranja")], text:"Toque na lua rosa grande e na estrela laranja grande"},
+  {n:23, part:"E", scope:"todas", kind:"set", expect:[P("g","tri","azul"), P("p","lua","roxo")], text:"Toque no triângulo azul grande e na lua roxa pequena"},
+
+  {n:24, part:"F", scope:"grandes", kind:"move", rel:"sobre", expect:[P("g","coracao","roxo"), P("g","estrela","rosa")], text:"Coloque o coração roxo em cima da estrela rosa"},
+  {n:25, part:"F", scope:"grandes", kind:"seq", expect:[P("g","tri","laranja"), P("g","nuvem","azul")], text:"Toque na nuvem azul com o triângulo laranja", hint:"Espera-se pegar o triângulo laranja e com ele tocar a nuvem azul."},
+  {n:26, part:"F", scope:"grandes", kind:"set", expect:[P("g","nuvem","azul"), P("g","tri","laranja")], text:"Toque na nuvem azul e no triângulo laranja"},
+  {n:27, part:"F", scope:"grandes", kind:"or", expect:[P("g","nuvem","azul"), P("g","tri","laranja")], text:"Toque na nuvem azul ou no triângulo laranja", hint:"Acerta quem toca apenas uma das duas peças."},
+  {n:28, part:"F", scope:"grandes", kind:"move", rel:"afastar", expect:[P("g","lua","rosa"), P("g","estrela","roxo")], text:"Afaste a lua rosa da estrela roxa"},
+  {n:29, part:"F", scope:"grandes", kind:"none", expect:[], text:"Se houver uma peça verde, toque na lua azul", hint:"Condicional falsa: não há peças verdes. A resposta correta é não tocar em nada."},
+  {n:30, part:"F", scope:"grandes", kind:"move", rel:"perto", expect:[P("g","estrela","laranja"), P("g","coracao","azul")], text:"Coloque a estrela laranja perto do coração azul"},
+  {n:31, part:"F", scope:"grandes", kind:"timing",
+    slow:[P("g","lua","azul"),P("g","lua","laranja"),P("g","lua","roxo"),P("g","lua","rosa")],
+    fast:[P("g","estrela","azul"),P("g","estrela","laranja"),P("g","estrela","roxo"),P("g","estrela","rosa")],
+    text:"Toque nas luas lentamente e nas estrelas rapidamente", hint:"Exige as quatro luas, depois as quatro estrelas, com contraste de velocidade."},
+  {n:32, part:"F", scope:"grandes", kind:"move", rel:"entre", refsFree:true, expect:[P("g","tri","roxo"), P("g","nuvem","laranja"), P("g","lua","rosa")], text:"Coloque o triângulo roxo entre a nuvem laranja e a lua rosa"},
+  {n:33, part:"F", scope:"grandes", kind:"set", expect:[P("g","coracao","azul"),P("g","coracao","laranja"),P("g","coracao","roxo")], text:"Toque em todos os corações, exceto o rosa"},
+  {n:34, part:"F", scope:"grandes", kind:"exact", expect:[P("g","nuvem","rosa")], lure:P("g","estrela","azul"), text:"Toque na estrela azul. Não! A nuvem rosa"},
+  {n:35, part:"F", scope:"grandes", kind:"exact", expect:[P("g","lua","roxo")], lure:P("g","coracao","laranja"), text:"Em vez de tocar no coração laranja, toque na lua roxa"},
+  {n:36, part:"F", scope:"grandes", kind:"set", expect:[P("g","estrela","roxo"), P("g","tri","azul")], text:"Além da estrela roxa, toque no triângulo azul"}
+];
+
+var PART_NAME = {A:"Parte A", B:"Parte B", C:"Parte C", D:"Parte D", E:"Parte E", F:"Parte F"};
+var PART_DESC = {
+  A:"um atributo", B:"dois atributos", C:"três atributos",
+  D:"dois elementos", E:"dois elementos, três atributos", F:"complexidade sintática"
+};
+var NORMS = {
+  7:{m:30.0, sd:2.6, p:[26,28,31,33,34]},
+  8:{m:31.0, sd:3.1, p:[26,28,32,34,35]},
+  9:{m:32.0, sd:2.3, p:[29,32,33,34,34]},
+  10:{m:33.0, sd:2.1, p:[30,31,33,35,36]}
+};
+
+/* ===================== ESTADO ===================== */
+var S = {
+  mode:"aval", started:false, idx:0, clicks:[], records:[],
+  itemStart:0, firstClick:null, lastClick:null, timerFrozen:false, repeats:0, sessionStart:0, runAccum:0, runFrom:null, locked:false,
+  audio:true, blur:false, autocorrect:true, retouch:0, id:{}, finished:false
+};
+var GRACE_MS = 2000;        // janela após completar os toques esperados (captura acréscimos)
+var GRACE_TIMING_MS = 2800;  // item de velocidade
+var DUP_MS = 700;            // toque duplo acidental na mesma peça
+function expectedCount(it){
+  if(it.kind === "none") return 0;
+  if(it.kind === "timing") return it.slow.length + it.fast.length;
+  if(it.kind === "attr" || it.kind === "exact" || it.kind === "or") return 1;
+  return it.expect.length;
+}
+var respTimer = null, tickTimer = null;
+
+/* ===================== ATALHOS DOM ===================== */
+function $(s){ return document.querySelector(s); }
+function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt !== undefined) e.textContent = txt; return e; }
+
+/* ===================== TABULEIRO ===================== */
+function buildBoard(){
+  var board = $("#board");
+  board.innerHTML = "";
+  ROWS.forEach(function(row){
+    var r = el("div", "brow" + (row.size === "p" ? " small" : ""));
+    r.dataset.size = row.size;
+    row.shapes.forEach(function(shape){
+      var id = P(row.size, shape, row.color);
+      var wrap = el("div", "piece-wrap");
+      var b = el("button", "piece " + (row.size === "g" ? "big" : "small"));
+      b.type = "button";
+      b.dataset.id = id;
+      b.setAttribute("aria-label", pieceLabel(id));
+      var sh = SHAPES[shape];
+      var mk = function(cls, fill){
+        return "<" + sh.tag + ' class="' + cls + '" ' + sh.attr + '="' + sh.val + '"' + (fill ? ' fill="' + fill + '"' : "") + "></" + sh.tag + ">";
+      };
+      b.innerHTML = '<svg viewBox="-4 -4 108 108" aria-hidden="true">' + mk("body", COLOR_HEX[row.color]) + mk("ring", "") + "</svg>";
+      b.addEventListener("click", function(){ onPieceClick(id, b); });
+      wrap.appendChild(b);
+      r.appendChild(wrap);
+    });
+    var cov = el("div", "cover", "peças pequenas cobertas");
+    r.appendChild(cov);
+    board.appendChild(r);
+  });
+}
+function setScope(scope){
+  var rows = document.querySelectorAll(".brow");
+  rows.forEach(function(r){
+    var hide = (scope === "grandes" && r.dataset.size === "p");
+    r.classList.toggle("covered", hide);
+    r.querySelectorAll(".piece").forEach(function(b){ b.disabled = hide || S.locked; });
+  });
+  $("#boardScope").textContent = scope === "grandes" ? "Somente as peças grandes" : "Todas as peças expostas";
+}
+function lockBoard(v){
+  S.locked = v;
+  document.querySelectorAll(".piece").forEach(function(b){
+    var covered = b.closest(".brow").classList.contains("covered");
+    b.disabled = v || covered;
+  });
+}
+function clearMarks(){
+  document.querySelectorAll(".piece").forEach(function(b){
+    b.classList.remove("tapped","picked","moved");
+    b.style.transform = "";
+  });
+  document.querySelectorAll(".tapseq").forEach(function(t){ t.remove(); });
+}
+
+/* ===================== FLUXO DE APLICAÇÃO ===================== */
+function pauseClock(){
+  if(S.runFrom !== null){ S.runAccum += performance.now() - S.runFrom; S.runFrom = null; }
+}
+function resumeClock(){
+  if(S.runFrom === null) S.runFrom = performance.now();
+}
+function presentItem(){
+  var it = ITEMS[S.idx];
+  S.clicks = []; S.firstClick = null; S.lastClick = null; S.timerFrozen = false; S.repeats = 0; S.retouch = 0;
+  $("#cmdTimer").classList.remove("stopped");
+  clearMarks(); lockBoard(false); setScope(it.scope);
+  $("#obs").value = "";
+  $("#fb").className = "fb";
+  $("#btnNext").style.display = "none";
+  $("#btnNoResp").style.display = "block";
+  $("#btnRedo").style.display = "none";
+  $("#btnRepeat").disabled = false;
+  $("#cmdN").textContent = (it.n < 10 ? "0" : "") + it.n;
+  $("#cmdPart").textContent = PART_NAME[it.part] + " · " + PART_DESC[it.part];
+  var t = $("#cmdText");
+  t.textContent = it.text;
+  t.classList.toggle("hidden-text", S.blur);
+  $("#cmdHint").textContent = it.hint ? it.hint : "Leia o comando uma única vez, em ritmo natural.";
+  $("#status").textContent = it.kind === "none" ? "Aguarde. Se não houver resposta, registre o item." : "Aguardando o toque do avaliado. O item só fecha quando a resposta estiver completa.";
+  $("#pulse").style.display = "inline-block";
+  S.itemStart = performance.now();
+  resumeClock();
+  updateKPIs();
+  renderTrail();
+  if(S.audio) speak(it.text);
+}
+function speak(txt){
+  try{
+    if(!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(txt);
+    u.lang = "pt-BR"; u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function onPieceClick(id, btn){
+  if(S.locked) return;
+  var it = ITEMS[S.idx];
+  var now = performance.now();
+  var last = S.clicks.length ? S.clicks[S.clicks.length - 1] : null;
+
+  // toque duplo acidental na mesma peça: ignorado em qualquer item
+  if(last && last.id === id && (now - last.t) < DUP_MS) return;
+
+  // retoque da mesma peça em itens de seleção: não é novo elemento
+  var selecao = (it.kind === "attr" || it.kind === "exact" || it.kind === "set" || it.kind === "or");
+  if(selecao && S.clicks.some(function(c){ return c.id === id; })){
+    S.retouch = (S.retouch || 0) + 1;
+    $("#status").textContent = "Retoque na mesma peça — não contabilizado como novo elemento.";
+    scheduleFinalize();
+    return;
+  }
+
+  if(S.firstClick === null){
+    S.firstClick = now - S.itemStart;
+    S.timerFrozen = true;
+    pauseClock();
+    $("#cmdTimer").textContent = (S.firstClick/1000).toFixed(1).replace(".", ",") + " s";
+    $("#cmdTimer").classList.add("stopped");
+  }
+  S.lastClick = now;
+  S.clicks.push({id:id, t:now});
+  btn.classList.add("tapped");
+  var badge = el("span", "tapseq", String(S.clicks.length));
+  btn.parentNode.appendChild(badge);
+  if(it.kind === "move" && S.clicks.length === 1) btn.classList.add("picked");
+  if(it.kind === "move" && S.clicks.length === it.expect.length) animateMove(it);
+  $("#status").textContent = S.clicks.length + (S.clicks.length === 1 ? " toque registrado" : " toques registrados") + " — cronômetro parado em " + (S.firstClick/1000).toFixed(1).replace(".", ",") + " s";
+  scheduleFinalize();
+}
+// O item só se encerra sozinho depois que o avaliado completa o número de toques
+// que o comando exige. Enquanto faltar elemento, o sistema espera indefinidamente —
+// quem encerra é o aplicador, pelo botão de registro.
+function scheduleFinalize(){
+  if(respTimer){ clearTimeout(respTimer); respTimer = null; }
+  var it = ITEMS[S.idx];
+  var need = expectedCount(it);
+  if(need > 0 && S.clicks.length >= need){
+    respTimer = setTimeout(finalizeItem, it.kind === "timing" ? GRACE_TIMING_MS : GRACE_MS);
+  }
+}
+function animateMove(it){
+  var moverBtn = document.querySelector('.piece[data-id="' + it.expect[0] + '"]');
+  var refs = it.expect.slice(1).map(function(id){ return document.querySelector('.piece[data-id="' + id + '"]'); });
+  if(!moverBtn || refs.some(function(r){ return !r; })) return;
+  var mr = moverBtn.getBoundingClientRect();
+  var mc = {x:mr.left + mr.width/2, y:mr.top + mr.height/2};
+  var pts = refs.map(function(r){ var b = r.getBoundingClientRect(); return {x:b.left + b.width/2, y:b.top + b.height/2}; });
+  var dx = 0, dy = 0;
+  if(it.rel === "sobre"){ dx = pts[0].x - mc.x; dy = pts[0].y - mc.y; }
+  else if(it.rel === "perto"){ dx = pts[0].x - mc.x - mr.width*0.85; dy = pts[0].y - mc.y; }
+  else if(it.rel === "afastar"){
+    var vx = mc.x - pts[0].x, vy = mc.y - pts[0].y;
+    var len = Math.max(1, Math.hypot(vx, vy));
+    dx = vx/len * 70; dy = vy/len * 70;
+  } else if(it.rel === "entre"){
+    dx = (pts[0].x + pts[1].x)/2 - mc.x; dy = (pts[0].y + pts[1].y)/2 - mc.y;
+  }
+  moverBtn.classList.add("moved");
+  moverBtn.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(1.02)";
+  moverBtn.style.zIndex = "5";
+}
+function finalizeItem(){
+  if(respTimer){ clearTimeout(respTimer); respTimer = null; }
+  if(S.locked) return;
+  lockBoard(true);
+  pauseClock();
+  S.timerFrozen = true;
+  $("#pulse").style.display = "none";
+  var it = ITEMS[S.idx];
+  var res = evalItem(it, S.clicks);
+  var rec = {
+    n:it.n, part:it.part, text:it.text,
+    correct:res.correct, tags:res.tags,
+    clicked:S.clicks.map(function(c){ return c.id; }),
+    latency:S.firstClick === null ? null : S.firstClick/1000,
+    dur:S.lastClick !== null ? (S.lastClick - S.itemStart)/1000 : (performance.now() - S.itemStart)/1000,
+    stopped:S.lastClick !== null,
+    repeats:S.repeats, retouch:S.retouch || 0, obs:""
+  };
+  S.records[S.idx] = rec;
+  $("#status").textContent = "Item registrado. Anote a observação, se houver, e avance.";
+  $("#btnNoResp").style.display = "none";
+  $("#btnRepeat").disabled = true;
+  $("#btnNext").style.display = "block";
+  $("#btnNext").textContent = S.idx === ITEMS.length - 1 ? "Concluir e ver resultados" : "Próximo item";
+  if(S.mode === "trein"){
+    $("#btnRedo").style.display = "block";
+    var fb = $("#fb");
+    fb.className = "fb " + (res.correct ? "ok" : "no");
+    fb.textContent = res.correct ? "Muito bem! Comando executado corretamente." : "Ainda não. O comando pedia: " + expectedPhrase(it) + ".";
+  }
+  updateKPIs(); renderTrail();
+}
+function expectedPhrase(it){
+  if(it.kind === "none") return "não tocar em nenhuma peça";
+  if(it.kind === "attr"){
+    if(it.attr.shape) return "qualquer " + SHAPE_NAME[it.attr.shape];
+    if(it.attr.color) return "qualquer peça " + it.attr.color;
+    return "qualquer peça pequena";
+  }
+  if(it.kind === "or") return "apenas uma entre " + it.expect.map(pieceLabel).join(" ou ");
+  if(it.kind === "timing") return "as quatro luas e depois as quatro estrelas";
+  return it.expect.map(pieceLabel).join(", ");
+}
+function nextItem(){
+  if(S.records[S.idx]) S.records[S.idx].obs = $("#obs").value.trim();
+  if(S.idx === ITEMS.length - 1){ finishSession(); return; }
+  S.idx++;
+  presentItem();
+}
+
+/* ===================== CORREÇÃO ===================== */
+function matchAttr(p, attr){
+  if(attr.shape && p.shape !== attr.shape) return false;
+  if(attr.color && p.color !== attr.color) return false;
+  if(attr.size && p.size !== attr.size) return false;
+  return true;
+}
+function sameSet(a, b){
+  if(a.length !== b.length) return false;
+  var sa = a.slice().sort().join("|"), sb = b.slice().sort().join("|");
+  return sa === sb;
+}
+function diffTag(clickedId, expected){
+  var c = parseId(clickedId);
+  for(var i = 0; i < expected.length; i++){
+    var e = parseId(expected[i]);
+    if(c.shape === e.shape && c.size === e.size && c.color !== e.color) return "troca de cor";
+    if(c.color === e.color && c.size === e.size && c.shape !== e.shape) return "troca de forma";
+    if(c.color === e.color && c.shape === e.shape && c.size !== e.size) return "troca de tamanho";
+  }
+  return "seleção não relacionada";
+}
+function evalItem(it, clicks){
+  var r = evalCore(it, clicks);
+  if(r.correct || !S.autocorrect) return r;
+  // Autocorreção espontânea: o avaliado toca uma peça, percebe o engano e corrige.
+  // Não se aplica a itens de inibição (34, 35), à disjunção (27), à condicional (29)
+  // nem ao item de velocidade, em que o próprio erro inicial é o dado clínico.
+  if(it.lure || it.kind === "or" || it.kind === "none" || it.kind === "timing") return r;
+  var need = expectedCount(it);
+  if(clicks.length > need && need > 0){
+    var r2 = evalCore(it, clicks.slice(clicks.length - need));
+    if(r2.correct) return {correct:true, tags:["autocorreção espontânea"]};
+  }
+  return r;
+}
+function evalCore(it, clicks){
+  var ids = clicks.map(function(c){ return c.id; });
+  var tags = [], correct = false;
+
+  if(it.lure && ids.indexOf(it.lure) >= 0) tags.push("falha inibitória");
+
+  if(it.kind === "none"){
+    correct = ids.length === 0;
+    if(!correct) tags.push("resposta a condicional falsa");
+    return {correct:correct, tags:tags};
+  }
+  if(ids.length === 0){ tags.push("sem resposta"); return {correct:false, tags:tags}; }
+
+  if(it.kind === "attr"){
+    correct = ids.length === 1 && matchAttr(parseId(ids[0]), it.attr);
+    if(ids.length > 1) tags.push("acréscimo de elementos");
+    if(!correct && ids.length >= 1 && !matchAttr(parseId(ids[0]), it.attr)) tags.push("atributo incorreto");
+    return {correct:correct, tags:tags};
+  }
+  if(it.kind === "or"){
+    correct = ids.length === 1 && it.expect.indexOf(ids[0]) >= 0;
+    if(ids.length > 1) tags.push("ignorou a disjunção (tocou as duas)");
+    else if(!correct) tags.push("peça incorreta");
+    return {correct:correct, tags:tags};
+  }
+  if(it.kind === "timing"){
+    var first = ids.slice(0, it.slow.length), second = ids.slice(it.slow.length);
+    var setOk = ids.length === it.slow.length + it.fast.length && sameSet(first, it.slow) && sameSet(second, it.fast);
+    var avg = function(arr){
+      if(arr.length < 2) return 0;
+      var s = 0;
+      for(var i = 1; i < arr.length; i++) s += arr[i].t - arr[i-1].t;
+      return s/(arr.length-1);
+    };
+    var slowAvg = avg(clicks.slice(0, it.slow.length)), fastAvg = avg(clicks.slice(it.slow.length));
+    var speedOk = slowAvg > fastAvg;
+    correct = setOk && speedOk;
+    if(!setOk) tags.push("sequência dos conjuntos incorreta");
+    else if(!speedOk) tags.push("sem contraste de velocidade");
+    return {correct:correct, tags:tags};
+  }
+
+  var exp = it.expect;
+  if(it.kind === "exact" || it.kind === "set"){
+    correct = sameSet(ids, exp);
+    if(!correct){
+      var miss = exp.filter(function(x){ return ids.indexOf(x) < 0; });
+      var extra = ids.filter(function(x){ return exp.indexOf(x) < 0; });
+      if(miss.length) tags.push("omissão de elemento");
+      if(extra.length && !miss.length) tags.push("acréscimo de elemento");
+      extra.forEach(function(x){ if(it.lure && x === it.lure) return; var t = diffTag(x, exp); if(tags.indexOf(t) < 0) tags.push(t); });
+      if(it.part === "F" && !miss.length && !extra.length) tags.push("erro sintático-relacional");
+    }
+    return {correct:correct, tags:tags};
+  }
+  if(it.kind === "seq" || it.kind === "move"){
+    var okOrder;
+    if(it.refsFree){
+      okOrder = ids.length === exp.length && ids[0] === exp[0] && sameSet(ids.slice(1), exp.slice(1));
+    } else {
+      okOrder = ids.length === exp.length && ids.every(function(v, i){ return v === exp[i]; });
+    }
+    correct = okOrder;
+    if(!correct){
+      if(sameSet(ids, exp)) tags.push("ordem invertida");
+      else{
+        var m2 = exp.filter(function(x){ return ids.indexOf(x) < 0; });
+        var e2 = ids.filter(function(x){ return exp.indexOf(x) < 0; });
+        if(m2.length) tags.push("omissão de elemento");
+        e2.forEach(function(x){ var t = diffTag(x, exp); if(tags.indexOf(t) < 0) tags.push(t); });
+        tags.push("erro sintático-relacional");
+      }
+    }
+    return {correct:correct, tags:tags};
+  }
+  return {correct:false, tags:["não avaliado"]};
+}
+
+/* ===================== PAINEL ===================== */
+function updateKPIs(){
+  var hits = S.records.filter(function(r){ return r && r.correct; }).length;
+  var done = S.records.filter(function(r){ return !!r; }).length;
+  $("#kScore").textContent = String(hits);
+  $("#kProg").textContent = done + "/36";
+}
+function tick(){
+  if(!S.started || S.finished) return;
+  var total = (S.runAccum + (S.runFrom !== null ? performance.now() - S.runFrom : 0))/1000;
+  var m = Math.floor(total/60), s = Math.floor(total%60);
+  $("#kTime").textContent = m + ":" + (s < 10 ? "0" : "") + s;
+  if(S.timerFrozen) return;
+  var it = (performance.now() - S.itemStart)/1000;
+  $("#cmdTimer").textContent = it.toFixed(1).replace(".", ",") + " s";
+}
+function renderTrail(){
+  var trail = $("#trail");
+  trail.innerHTML = "";
+  ["A","B","C","D","E","F"].forEach(function(p){
+    var row = el("div", "trailrow");
+    row.appendChild(el("span", "lbl", "Parte " + p));
+    var dots = el("div", "dots");
+    ITEMS.forEach(function(it, i){
+      if(it.part !== p) return;
+      var d = el("span", "dot", String(it.n));
+      var r = S.records[i];
+      if(r) d.classList.add(r.correct ? "hit" : "miss");
+      if(i === S.idx && !S.finished) d.classList.add("now");
+      d.title = "Item " + it.n;
+      dots.appendChild(d);
+    });
+    row.appendChild(dots);
+    trail.appendChild(row);
+  });
+}
+
+/* ===================== RESULTADOS ===================== */
+function partStats(){
+  var out = {};
+  ["A","B","C","D","E","F"].forEach(function(p){ out[p] = {total:0, applied:0, hits:0}; });
+  ITEMS.forEach(function(it, i){
+    out[it.part].total++;
+    if(S.records[i]){
+      out[it.part].applied++;
+      if(S.records[i].correct) out[it.part].hits++;
+    }
+  });
+  return out;
+}
+function classify(score, age){
+  var nm = NORMS[age];
+  if(!nm) return {label:"Fora da faixa com dados de referência (7 a 10 anos)", cls:"neutral", z:null};
+  var p = nm.p, z = ((score - nm.m)/nm.sd);
+  var label, cls;
+  if(score < p[0]){ label = "Abaixo do percentil 10"; cls = "no"; }
+  else if(score < p[1]){ label = "Entre os percentis 10 e 25"; cls = "warn"; }
+  else if(score <= p[3]){ label = "Faixa esperada (P25–P75)"; cls = "ok"; }
+  else { label = "Acima do percentil 75"; cls = "ok"; }
+  return {label:label, cls:cls, z:z};
+}
+function finishSession(){
+  if(S.records[S.idx]) S.records[S.idx].obs = $("#obs").value.trim();
+  S.finished = true;
+  lockBoard(true);
+  renderResults();
+  switchView("resultados");
+}
+function renderResults(){
+  var done = S.records.filter(function(r){ return !!r; });
+  if(!done.length) return;
+  $("#resEmpty").style.display = "none";
+  var box = $("#resContent");
+  box.style.display = "block";
+
+  var score = done.filter(function(r){ return r.correct; }).length;
+  var age = parseInt(S.id.idade, 10);
+  var applied = done.length, complete = applied === ITEMS.length;
+  var cl = complete ? classify(score, age) : {label:"Aplicação incompleta", cls:"neutral", z:null};
+  var ps = partStats();
+  var lat = done.filter(function(r){ return r.latency !== null; });
+  var latAvg = lat.length ? lat.reduce(function(a, r){ return a + r.latency; }, 0)/lat.length : 0;
+  var totalTime = done.reduce(function(a, r){ return a + r.dur; }, 0);
+  var reps = done.reduce(function(a, r){ return a + r.repeats; }, 0);
+
+  var tagCount = {};
+  done.forEach(function(r){ r.tags.forEach(function(t){ tagCount[t] = (tagCount[t] || 0) + 1; }); });
+  var tagList = Object.keys(tagCount).sort(function(a, b){ return tagCount[b] - tagCount[a]; });
+
+  var h = "";
+  h += '<div class="res-head">';
+  h += '<div><span class="eyebrow">Relatório de aplicação · TCV-36</span>';
+  h += '<h2 style="font-size:27px;margin-top:4px">' + (S.id.nome || "Avaliado(a) sem identificação") + '</h2>';
+  h += '<p style="color:var(--ink-2);font-size:13.5px;margin-top:4px">' +
+       (S.id.idade ? S.id.idade + " anos · " : "") + (S.id.serie ? S.id.serie + " · " : "") +
+       (S.id.data ? "Data: " + S.id.data + " · " : "") + "Aplicador(a): " + (S.id.aplic || "—") +
+       ' · Modo: ' + (S.mode === "aval" ? "avaliação" : "treino") + '</p></div>';
+  h += '<div class="no-print" style="display:flex;gap:8px"><button class="btn sm" id="btnPrint">Imprimir / salvar PDF</button><button class="btn sm ghost" id="btnRestart">Nova aplicação</button></div>';
+  h += '</div>';
+
+  if(!complete){
+    h += '<div class="callout"><strong>Aplicação incompleta.</strong> Foram registrados ' + applied + ' dos 36 comandos. O escore bruto refere-se apenas aos itens aplicados e <strong>não permite comparação com os dados de referência</strong>, que pressupõem a série completa.</div>';
+  }
+  if(S.mode === "trein"){
+    h += '<div class="callout"><strong>Sessão de treino.</strong> Houve feedback imediato ao avaliado; os dados abaixo têm valor pedagógico de acompanhamento, não valor avaliativo.</div>';
+  }
+
+  h += '<div class="tiles">';
+  h += '<div class="tile"><div class="k">Escore bruto</div><div class="v">' + score + '<span style="font-size:15px;color:var(--ink-3)"> / ' + applied + '</span></div><div class="s">' + Math.round(score/applied*100) + '% dos comandos aplicados' + (complete ? '' : ' (série incompleta)') + '</div></div>';
+  h += '<div class="tile"><div class="k">Referência por idade</div><div class="v" style="font-size:15px;margin-top:8px"><span class="pill ' + cl.cls + '">' + cl.label + '</span></div><div class="s">' + (cl.z !== null ? "z ≈ " + cl.z.toFixed(2).replace(".", ",") + " (Token Test reduzido)" : (complete ? "Sem norma para a idade informada" : "Comparação exige os 36 itens")) + '</div></div>';
+  h += '<div class="tile"><div class="k">Latência média</div><div class="v">' + latAvg.toFixed(1).replace(".", ",") + 's</div><div class="s">1º toque após o comando</div></div>';
+  h += '<div class="tile"><div class="k">Tempo de execução</div><div class="v">' + Math.floor(totalTime/60) + ":" + (Math.floor(totalTime%60) < 10 ? "0" : "") + Math.floor(totalTime%60) + '</div><div class="s">soma dos tempos até o último toque</div></div>';
+  h += '<div class="tile"><div class="k">Repetições pedidas</div><div class="v">' + reps + '</div><div class="s">registro qualitativo</div></div>';
+  h += '</div>';
+
+  h += '<div class="card card-pad" style="margin-bottom:16px"><span class="eyebrow">Acertos por parte — proporção de comandos corretos</span><div class="chart">';
+  ["A","B","C","D","E","F"].forEach(function(p){
+    var st = ps[p];
+    if(!st.applied) return;
+    var pct = Math.round(st.hits/st.applied*100);
+    h += '<div class="bar-row"><span class="name">Parte ' + p + ' · ' + PART_DESC[p] + (st.applied < st.total ? ' (parcial)' : '') + '</span>' +
+         '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%"></span></span>' +
+         '<span class="val">' + st.hits + '/' + st.applied + '</span></div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="grid-2" style="margin-bottom:16px">';
+  h += '<div class="card card-pad"><span class="eyebrow">Perfil de erros</span><div style="margin-top:10px">';
+  if(!tagList.length) h += '<p style="color:var(--ink-2)">Nenhum erro registrado.</p>';
+  tagList.forEach(function(t){
+    h += '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)"><span style="font-size:13.5px;color:var(--ink-2)">' + t + '</span><span class="mono" style="font-weight:600">' + tagCount[t] + '</span></div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="card card-pad"><span class="eyebrow">Achados e encaminhamentos</span><div style="margin-top:8px">' + interpret(ps, tagCount, latAvg, score, cl) + '</div></div>';
+  h += '</div>';
+
+  h += '<div class="tablewrap"><table><thead><tr><th>#</th><th>Parte</th><th>Comando</th><th>Resposta</th><th>Result.</th><th>Lat.</th><th>Execução</th><th>Observação</th></tr></thead><tbody>';
+  S.records.forEach(function(r){
+    if(!r) return;
+    h += '<tr class="' + (r.correct ? "" : "miss") + '">';
+    h += '<td class="num">' + r.n + '</td><td>' + r.part + '</td><td>' + r.text + '</td>';
+    h += '<td style="font-size:12.5px;color:var(--ink-2)">' + (r.clicked.length ? r.clicked.map(pieceLabel).join("; ") : "sem resposta") + '</td>';
+    h += '<td>' + (r.correct ? '<span class="pill ok">1</span>' : '<span class="pill no">0</span>') + '</td>';
+    h += '<td class="num">' + (r.latency !== null ? r.latency.toFixed(1).replace(".", ",") + "s" : "—") + '</td>';
+    h += '<td class="num">' + (r.stopped ? r.dur.toFixed(1).replace(".", ",") + "s" : "—") + '</td>';
+    h += '<td style="font-size:12.5px;color:var(--ink-2)">' + [r.tags.join(", "), r.obs, r.repeats ? (r.repeats + " repetição(ões) do comando") : "", r.retouch ? (r.retouch + " retoque(s) na mesma peça") : ""].filter(Boolean).join(" · ") + '</td>';
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>';
+  h += '<p style="font-size:12px;color:var(--ink-3);margin-top:14px">Os percentis de comparação pertencem à forma reduzida do Token Test normatizada por Malloy-Diniz et al. (Rev Neurol 2007;44:275-80) e são usados aqui apenas como referência qualitativa. O TCV-36 não possui normatização própria e não substitui instrumento normatizado.</p>';
+
+  box.innerHTML = h;
+  var bp = $("#btnPrint"); if(bp) bp.addEventListener("click", function(){ window.print(); });
+  var br = $("#btnRestart"); if(br) br.addEventListener("click", function(){ location.reload(); });
+}
+function interpret(ps, tagCount, latAvg, score, cl){
+  var out = [];
+  var full = function(p){ return ps[p].applied === ps[p].total; };
+  var pct = function(p){ return ps[p].applied ? ps[p].hits/ps[p].applied : 1; };
+  if(full("A") && full("B") && (pct("A") < 1 || pct("B") < 0.75)){
+    out.push(["Falhas já nas partes A/B", "Sugere fragilidade de vocabulário receptivo básico ou de discriminação perceptiva de atributos. Verificar nomeação de cores, formas e tamanhos fora da situação de teste antes de qualquer inferência sobre compreensão sintática."]);
+  }
+  if(full("D") && full("E") && (ps.D.hits + ps.E.hits)/(ps.D.applied + ps.E.applied) < 0.63){
+    out.push(["Queda nas partes D e E", "Perfil compatível com sobrecarga de memória operacional verbal: o desempenho cai quando o enunciado passa a exigir a retenção de quatro a seis unidades de informação. Em sala, segmentar comandos e ancorar visualmente cada etapa."]);
+  }
+  if(full("F") && pct("F") < 0.6){
+    out.push(["Queda na parte F", "Aponta dificuldade de processamento sintático e de controle executivo (preposições, conectivos, negação, exclusão e correção da mensagem), com carga de memória constante. Indicar trabalho explícito com relações espaciais e conectivos."]);
+  }
+  if(tagCount["falha inibitória"]){
+    out.push(["Falha inibitória (" + tagCount["falha inibitória"] + ")", "O avaliado executou a ação anulada pelo enunciado. Observar impulsividade em outras tarefas e considerar avaliação de funções executivas."]);
+  }
+  if(tagCount["resposta a condicional falsa"]){
+    out.push(["Resposta a condicional falsa", "Respondeu a um enunciado cuja condição não existia no material — indício de processamento parcial da mensagem, guiado por palavras isoladas."]);
+  }
+  if(tagCount["omissão de elemento"] >= 3){
+    out.push(["Omissões recorrentes", "O segundo elemento do comando tende a se perder: sinal clássico de limite de retenção verbal. Trabalhar repetição subvocal e ampliação gradual do número de unidades."]);
+  }
+  if(tagCount["troca de cor"] || tagCount["troca de forma"] || tagCount["troca de tamanho"]){
+    out.push(["Trocas de atributo", "Erros por cor, forma ou tamanho indicam falha no mapeamento entre o rótulo verbal e a característica perceptiva. Investigar acesso lexical e discriminação visual."]);
+  }
+  if(latAvg > 6){
+    out.push(["Latência média elevada (" + latAvg.toFixed(1).replace(".", ",") + "s)", "Processamento lento. Se a precisão estiver preservada, a recomendação prioritária é adequação de tempo nas atividades escolares e avaliativas."]);
+  }
+  if(!out.length){
+    out.push(["Sem perfil de erro concentrado", "Nos itens aplicados não houve concentração de falhas por parte ou por tipo de erro. " + cl.label + "."]);
+  }
+  return out.map(function(o){
+    return '<div style="padding:9px 0;border-bottom:1px dashed var(--line)"><strong style="display:block;font-size:13.5px">' + o[0] + '</strong><span style="font-size:13px;color:var(--ink-2)">' + o[1] + '</span></div>';
+  }).join("");
+}
+
+/* ===================== NAVEGAÇÃO E CONTROLES ===================== */
+function switchView(name){
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id === "view-" + name); });
+  document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", String(t.dataset.view === name)); });
+  window.scrollTo({top:0, behavior:"instant"});
+}
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click", function(){
+    if(t.dataset.view === "aplicacao" && !S.started){ switchView("inicio"); flashWarn("Preencha a identificação e inicie a aplicação."); return; }
+    switchView(t.dataset.view);
+  });
+});
+function flashWarn(msg){
+  var w = $("#startWarn");
+  w.textContent = msg; w.style.display = "block";
+  setTimeout(function(){ w.style.display = "none"; }, 4200);
+}
+$("#themeBtn").addEventListener("click", function(){
+  var cur = document.documentElement.getAttribute("data-theme");
+  var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var next = cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark");
+  document.documentElement.setAttribute("data-theme", next);
+});
+$("#mode-aval").addEventListener("click", function(){ S.mode = "aval"; $("#mode-aval").setAttribute("aria-pressed","true"); $("#mode-trein").setAttribute("aria-pressed","false"); });
+$("#mode-trein").addEventListener("click", function(){ S.mode = "trein"; $("#mode-trein").setAttribute("aria-pressed","true"); $("#mode-aval").setAttribute("aria-pressed","false"); });
+
+$("#startBtn").addEventListener("click", function(){
+  var pre = ["pre1","pre2","pre3","pre4"].every(function(id){ return $("#" + id).checked; });
+  if(!pre){ flashWarn("Confirme os quatro itens da sondagem de pré-requisitos antes de iniciar."); return; }
+  if(!$("#f-idade").value){ flashWarn("Informe a idade — ela define a referência de comparação."); return; }
+  S.id = {
+    nome:$("#f-nome").value.trim(), idade:$("#f-idade").value,
+    serie:$("#f-serie").value.trim(), data:$("#f-data").value, aplic:$("#f-aplic").value.trim()
+  };
+  S.audio = $("#opt-audio").checked;
+  S.blur = $("#opt-blur").checked;
+  S.autocorrect = $("#opt-auto").checked;
+  S.started = true; S.finished = false; S.idx = 0; S.records = [];
+  S.sessionStart = performance.now();
+  $("#boardMode").textContent = S.mode === "aval" ? "Modo avaliação" : "Modo treino";
+  if(!tickTimer) tickTimer = setInterval(tick, 100);
+  switchView("aplicacao");
+  presentItem();
+});
+
+$("#btnAudio").addEventListener("click", function(){ speak(ITEMS[S.idx].text); });
+$("#btnRepeat").addEventListener("click", function(){
+  if(S.locked) return;
+  S.repeats++;
+  S.clicks = []; S.firstClick = null; S.lastClick = null; S.timerFrozen = false; S.retouch = 0;
+  $("#cmdTimer").classList.remove("stopped");
+  clearMarks();
+  S.itemStart = performance.now();
+  resumeClock();
+  speak(ITEMS[S.idx].text);
+  $("#status").textContent = "Comando reapresentado (" + S.repeats + "). Toques zerados.";
+  if(respTimer){ clearTimeout(respTimer); respTimer = null; }
+});
+$("#btnNoResp").addEventListener("click", finalizeItem);
+$("#btnRedo").addEventListener("click", function(){
+  S.records[S.idx] = null;
+  presentItem();
+});
+$("#btnNext").addEventListener("click", nextItem);
+$("#btnFinish").addEventListener("click", function(){
+  if(!S.records.filter(Boolean).length){ flashWarn("Registre ao menos um item antes de encerrar."); switchView("aplicacao"); return; }
+  finishSession();
+});
+$("#cmdText").addEventListener("mouseenter", function(){ if(S.blur) $("#cmdText").classList.remove("hidden-text"); });
+$("#cmdText").addEventListener("mouseleave", function(){ if(S.blur) $("#cmdText").classList.add("hidden-text"); });
+$("#cmdText").addEventListener("click", function(){ if(S.blur) $("#cmdText").classList.toggle("hidden-text"); });
+
+/* ===================== INICIALIZAÇÃO ===================== */
+(function init(){
+  buildBoard();
+  setScope("todas");
+  lockBoard(true);
+  renderTrail();
+  var d = new Date();
+  $("#f-data").value = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+})();
+
+window.__TCV = {ITEMS:ITEMS, evalItem:evalItem, P:P, classify:classify, state:function(){ return {idx:S.idx, records:S.records, clicks:S.clicks.map(function(c){return c.id;})}; }};
+})();
+</script>
+</body>
+</html>
