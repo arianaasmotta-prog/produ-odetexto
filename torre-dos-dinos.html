@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Torre dos Dinos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: coluna única; cartão "Modelo" no topo, tabuleiro de vale pré-histórico ao centro (vulcão ao fundo, troncos como pinos), registro profissional recolhível no fim.
+   Tema único e claro, escolhido de propósito para o público infantil. */
+:root{
+  color-scheme:light;
+  --sky:#eaf5e4; --paper:#ffffff; --ink:#24324a; --muted:#5f6f86;
+  --wood:#c98b4f; --wood-dark:#8c5a2c; --wood-light:#e8b77f;
+  --rex:#4caf50; --rex-d:#2e7d32; --tri:#f28c28; --tri-d:#b85c0f; --ste:#8e5cd9; --ste-d:#5e35a8; --yellow:#f5b82e;
+  --accent:#2f8a4e; --ok:#2e9e62; --warn:#d9534f; --line:#d6e2ee;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--body);font-size:15px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 32px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:700;font-size:2rem;margin:0;line-height:1}
+.sub{margin:.3rem 0 0;color:var(--muted);font-size:.9rem}
+.levels{display:flex;gap:6px}
+.levels button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);
+  font:700 1.1rem var(--display);color:var(--muted);cursor:pointer}
+.levels button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.top{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch}
+.model{background:var(--paper);border-radius:16px;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;border:2px dashed var(--accent);overflow:hidden}
+.model .lab{font:700 .75rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.info{background:var(--paper);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.info .big{font-family:var(--display);font-weight:600;font-size:1.25rem;line-height:1.2}
+.info .row{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.info b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);background:transparent}
+.dot.on{background:var(--accent)}
+.dot.over{border-color:var(--warn);background:var(--warn)}
+
+/* Tabuleiro */
+.stage{position:relative;background:radial-gradient(ellipse 40% 30% at 82% 100%,#c9a27a 0 60%,transparent 61%),linear-gradient(#fff4dc,#ffe2b8 70%,#f6d29b);border-radius:22px;padding:18px 12px 0;overflow:hidden}
+.board{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;position:relative}
+.peg{position:relative;min-height:calc(var(--cap)*var(--b) + var(--lift) + 14px);display:flex;flex-direction:column-reverse;align-items:center;cursor:pointer;padding-top:var(--lift);border-radius:14px}
+.peg::before{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:14px;border-radius:7px 7px 0 0;
+  background:linear-gradient(90deg,var(--wood-dark),var(--wood),var(--wood-dark));height:calc(var(--cap)*var(--b) + 14px)}
+.peg.hot{background:rgba(47,138,78,.10)}
+.base{height:24px;background:linear-gradient(#7cc36b,#4f9a45);border-top:4px solid #3d7d34;margin:0 -12px;border-radius:0}
+.cap{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font:700 .72rem var(--body);color:#fff;z-index:2}
+.board{--b:clamp(58px,17vw,84px);--lift:calc(var(--b)*.9)}
+.ball{width:var(--b);height:var(--b);position:relative;z-index:1;transition:transform .22s cubic-bezier(.3,1.4,.6,1);filter:drop-shadow(0 3px 0 rgba(0,0,0,.15))}
+.ball svg,.mball svg{display:block;width:100%;height:100%;overflow:visible}
+.ball.up{transform:translateY(calc(var(--lift)*-.85)) scale(1.05)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Mini modelo */
+.mini{display:grid;grid-template-columns:repeat(3,auto);column-gap:10px;row-gap:0;align-items:end;--m:28px}
+.mpeg{display:flex;flex-direction:column-reverse;align-items:center;position:relative;width:calc(var(--m) + 8px);height:calc(var(--cap)*var(--m) + 6px)}
+.mpeg::before{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:5px;height:calc(var(--cap)*var(--m) + 4px);background:var(--wood);border-radius:3px 3px 0 0}
+.mball{width:var(--m);height:var(--m);position:relative;z-index:1}
+.mbase{grid-column:1/-1;height:6px;background:var(--wood);border-radius:3px}
+
+/* Pausa para pensar */
+.think{background:var(--paper);border-radius:16px;border:2px solid var(--accent);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:14px 16px}
+.think p{margin:0;font:600 1.15rem var(--display);max-width:22ch}
+.btn{border:0;border-radius:999px;padding:.8rem 1.5rem;font:700 1.05rem var(--display);cursor:pointer;background:var(--accent);color:#fff;box-shadow:0 4px 0 #1f6338}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #1f6338}
+.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.msg{min-height:1.5em;text-align:center;font:600 1.05rem var(--display)}
+.msg.ok{color:var(--ok)}.msg.warn{color:var(--warn)}
+
+.win{position:absolute;inset:0;background:rgba(255,255,255,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:6;text-align:center;padding:16px}
+.stars{font-size:2.6rem;letter-spacing:.15em;color:var(--yellow);text-shadow:0 2px 0 #c58f12}
+.stars .off{color:#d9dee6;text-shadow:none}
+.win h2{margin:0;font:700 1.6rem var(--display)}
+.win p{margin:0;color:var(--muted)}
+
+.settings{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:.88rem;color:var(--muted)}
+.settings label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.settings input{width:18px;height:18px;accent-color:var(--accent)}
+
+details{background:var(--paper);border-radius:16px;padding:12px 14px}
+summary{font:700 .95rem var(--body);cursor:pointer}
+.tablebox{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{color:var(--muted);font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+.cast{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.cast span{display:flex;align-items:center;gap:6px}
+.cast .mball{--m:28px;width:28px;height:28px}
+.note{font-size:.8rem;color:var(--muted);line-height:1.55;margin:.6rem 0 0}
+.empty{color:var(--muted);font-size:.85rem;padding:8px 0}
+@media (prefers-reduced-motion:reduce){.ball{transition:none}.shake{animation:none}}
+@media (max-width:420px){.top{grid-template-columns:1fr}.mini{--m:34px;column-gap:16px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Torre dos Dinos</h1>
+      <p class="sub">Leve cada dino para o lugar igual ao modelo.</p>
+    </div>
+    <div class="levels" id="levels" role="group" aria-label="Nível">
+      <button id="lv2" data-m="2" aria-pressed="true" aria-label="Nível 1, 2 movimentos">1</button>
+      <button id="lv3" data-m="3" aria-pressed="false" aria-label="Nível 2, 3 movimentos">2</button>
+      <button id="lv4" data-m="4" aria-pressed="false" aria-label="Nível 3, 4 movimentos">3</button>
+      <button id="lv5" data-m="5" aria-pressed="false" aria-label="Nível 4, 5 movimentos">4</button>
+    </div>
+  </header>
+
+  <div class="top">
+    <div class="model">
+      <span class="lab">Modelo</span>
+      <div class="mini" id="mini"></div>
+    </div>
+    <div class="info">
+      <div class="big" id="goalText">Consiga em 2 movimentos</div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="row"><span>Desafio <b id="pnum">1</b> de 3</span><span>Movimentos <b id="moves">0</b></span></div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="board" id="board"></div>
+    <div class="base"></div>
+    <div class="win" id="win" hidden>
+      <div class="stars" id="stars"></div>
+      <h2 id="winTitle">Muito bem!</h2>
+      <p id="winText"></p>
+      <button class="btn" id="next">Próximo desafio</button>
+    </div>
+  </div>
+
+  <div class="think" id="think">
+    <p>Olhe o modelo. Pense em todos os passos antes de mexer nos dinos.</p>
+    <button class="btn" id="ready">Já pensei!</button>
+  </div>
+
+  <div class="msg" id="msg" aria-live="polite"></div>
+
+  <div class="cast" id="cast"></div>
+
+  <div class="actions">
+    <button class="btn ghost" id="restart">Começar de novo</button>
+    <button class="btn ghost" id="skip">Pular desafio</button>
+  </div>
+
+  <div class="settings">
+    <label for="optThink"><input type="checkbox" id="optThink" checked> Pausa para pensar</label>
+    <label for="optDots"><input type="checkbox" id="optDots" checked> Mostrar contador de passos</label>
+  </div>
+
+  <details id="log">
+    <summary>Registro da sessão (para a profissional)</summary>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Nível</th><th>Desafio</th><th>Mínimo</th><th>Feitos</th><th>Excesso</th><th>Planejamento</th><th>Total</th><th>Reinícios</th><th>Quebras de regra</th><th>Resultado</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="logEmpty">Os desafios aparecem aqui quando terminam.</p>
+    <p class="note"><b>Como ler:</b> tempo de planejamento é o intervalo entre ver o desafio e o primeiro movimento (ou o toque em "Já pensei!"). Excesso de movimentos com planejamento curto sugere impulsividade. Planejamento longo com solução mínima indica antecipação eficiente. Quebras de regra são tentativas de pôr um dino em tronco cheio. O tema de dinossauros usa o hiperfoco como motivador para sustentar o engajamento em uma tarefa de função executiva. Este jogo é um recurso de intervenção inspirado na Torre de Londres (Shallice, 1982) e não substitui o instrumento padronizado em avaliação.</p>
+  </details>
+</div>
+
+<script>
+const CAP=[3,2,1], COLORS=["R","B","Y"], NAMES={R:"Rex verde",B:"Tricerátops laranja",Y:"Estegossauro roxo"};
+const EYES=(y)=>`<circle cx="36" cy="${y}" r="8" fill="#fff"/><circle cx="64" cy="${y}" r="8" fill="#fff"/><circle cx="37.5" cy="${y+1}" r="4.2" fill="#1d2433"/><circle cx="62.5" cy="${y+1}" r="4.2" fill="#1d2433"/><circle cx="39" cy="${y-1}" r="1.4" fill="#fff"/><circle cx="64" cy="${y-1}" r="1.4" fill="#fff"/>`;
+const DINO={
+ R:`<svg viewBox="0 0 100 100" aria-hidden="true">
+  <path d="M14 30 L22 18 L30 28 L38 14 L46 26 L54 13 L62 26 L70 14 L78 28 L86 20 L88 34Z" fill="var(--rex-d)"/>
+  <ellipse cx="50" cy="56" rx="42" ry="38" fill="var(--rex)"/>
+  <path d="M26 36 Q36 30 44 36" stroke="var(--rex-d)" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M56 36 Q64 30 74 36" stroke="var(--rex-d)" stroke-width="4" fill="none" stroke-linecap="round"/>
+  ${EYES(46)}
+  <path d="M20 66 Q50 92 80 66 Z" fill="#7a1f1f"/>
+  <path d="M24 67 L30 75 L35 69 L41 77 L46 70 L50 78 L54 70 L59 77 L65 69 L70 75 L76 67Z" fill="#fff"/>
+  <circle cx="44" cy="60" r="2" fill="var(--rex-d)"/><circle cx="56" cy="60" r="2" fill="var(--rex-d)"/></svg>`,
+ B:`<svg viewBox="0 0 100 100" aria-hidden="true">
+  <path d="M6 58 A44 44 0 0 1 94 58 L88 50 L84 60 L78 46 L70 55 L62 40 L50 50 L38 40 L30 55 L22 46 L16 60 L12 50Z" fill="var(--tri-d)"/>
+  <circle cx="16" cy="56" r="4" fill="#ffd8a8"/><circle cx="84" cy="56" r="4" fill="#ffd8a8"/><circle cx="50" cy="20" r="4" fill="#ffd8a8"/>
+  <ellipse cx="50" cy="64" rx="34" ry="32" fill="var(--tri)"/>
+  <path d="M32 42 L24 14 L40 38Z" fill="#fff4e0" stroke="#d9c3a0" stroke-width="1.5"/>
+  <path d="M68 42 L76 14 L60 38Z" fill="#fff4e0" stroke="#d9c3a0" stroke-width="1.5"/>
+  ${EYES(54)}
+  <path d="M44 70 L50 60 L56 70Z" fill="#fff4e0"/>
+  <path d="M36 80 Q50 90 64 80" stroke="#1d2433" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <circle cx="28" cy="72" r="4" fill="#ff9e9e" opacity=".7"/><circle cx="72" cy="72" r="4" fill="#ff9e9e" opacity=".7"/></svg>`,
+ Y:`<svg viewBox="0 0 100 100" aria-hidden="true">
+  <path d="M20 40 L26 14 L38 34 L50 6 L62 34 L74 14 L80 40Z" fill="var(--yellow)" stroke="#c58f12" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="50" cy="60" rx="40" ry="36" fill="var(--ste)"/>
+  <circle cx="30" cy="76" r="4" fill="var(--ste-d)"/><circle cx="72" cy="40" r="3.5" fill="var(--ste-d)"/><circle cx="20" cy="56" r="3" fill="var(--ste-d)"/><circle cx="80" cy="64" r="3.5" fill="var(--ste-d)"/>
+  ${EYES(52)}
+  <path d="M38 72 Q50 82 62 72" stroke="#1d2433" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M47 76 L50 82 L53 76Z" fill="#fff"/></svg>`
+};
+const $=id=>document.getElementById(id);
+let minMoves=2, pnum=1, state, goal, start, held=-1, moves=0, tShow=0, tFirst=0, restarts=0, breaks=0, playing=false, finished=false;
+
+const key=s=>s.map(p=>p.join("")).join("|");
+const clone=s=>s.map(p=>p.slice());
+function allStates(){
+  const out=[], perms=[["R","B","Y"],["R","Y","B"],["B","R","Y"],["B","Y","R"],["Y","R","B"],["Y","B","R"]];
+  for(const p of perms)for(let a=0;a<=3;a++)for(let b=0;a+b<=3;b++){const c=3-a-b;
+    if(a<=CAP[0]&&b<=CAP[1]&&c<=CAP[2])out.push([p.slice(0,a),p.slice(a,a+b),p.slice(a+b)])}
+  return out}
+const STATES=allStates();
+function bfs(src){const d=new Map([[key(src),0]]),q=[src];
+  while(q.length){const s=q.shift(),k=d.get(key(s));
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){if(i===j||!s[i].length||s[j].length>=CAP[j])continue;
+      const n=clone(s);n[j].push(n[i].pop());const nk=key(n);if(!d.has(nk)){d.set(nk,k+1);q.push(n)}}}
+  return d}
+const pick=a=>a[Math.random()*a.length|0];
+function makeProblem(m){
+  for(let tries=0;tries<200;tries++){
+    const s=pick(STATES), d=bfs(s), cands=STATES.filter(g=>d.get(key(g))===m);
+    if(cands.length){return [clone(s),clone(pick(cands))]}}
+}
+
+function ballEl(c,cls){const b=document.createElement("div");b.className=cls+" "+c;b.innerHTML=DINO[c];return b}
+function drawMini(){const m=$("mini");m.innerHTML="";
+  goal.forEach((p,i)=>{const d=document.createElement("div");d.className="mpeg";d.style.setProperty("--cap",CAP[i]);
+    p.forEach(c=>d.appendChild(ballEl(c,"mball")));m.appendChild(d)});
+  const b=document.createElement("div");b.className="mbase";m.appendChild(b)}
+function drawBoard(){const bd=$("board");bd.innerHTML="";
+  state.forEach((p,i)=>{const peg=document.createElement("div");peg.className="peg";peg.id="peg"+i;peg.style.setProperty("--cap",CAP[i]);
+    peg.setAttribute("role","button");peg.tabIndex=0;
+    peg.setAttribute("aria-label",`Tronco ${i+1}, cabe ${CAP[i]}. Tem ${p.length?p.map(c=>NAMES[c]).join(", "):"nada"}`);
+    p.forEach((c,k)=>{const b=ballEl(c,"ball");if(held===i&&k===p.length-1)b.classList.add("up");peg.appendChild(b)});
+    if(held>=0&&held!==i)peg.classList.add("hot");
+    peg.onclick=()=>tap(i);peg.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(i)}};
+    bd.appendChild(peg)});
+  $("moves").textContent=moves;
+  const dots=$("dots");dots.innerHTML="";const total=Math.max(minMoves,moves);
+  for(let k=0;k<total;k++){const d=document.createElement("span");d.className="dot"+(k<moves?(k<minMoves?" on":" over"):"");dots.appendChild(d)}
+  dots.hidden=!$("optDots").checked;
+}
+function msg(t,c){$("msg").textContent=t;$("msg").className="msg"+(c?" "+c:"")}
+
+function tap(i){
+  if(!playing||finished)return;
+  if(held<0){
+    if(!state[i].length){msg("Esse tronco está vazio. Escolha um dino.","warn");return}
+    held=i;msg("");drawBoard();return}
+  if(held===i){held=-1;drawBoard();return}
+  if(state[i].length>=CAP[i]){breaks++;msg(`Esse tronco só cabe ${CAP[i]} dino${CAP[i]>1?"s":""}.`,"warn");
+    const p=$("peg"+i);p.classList.remove("shake");void p.offsetWidth;p.classList.add("shake");return}
+  if(!tFirst)tFirst=performance.now();
+  state[i].push(state[held].pop());held=-1;moves++;msg("");drawBoard();
+  if(key(state)===key(goal))solved();
+}
+let records=[];
+function fmt(ms){return (ms/1000).toFixed(1).replace(".",",")+" s"}
+function record(result){
+  const now=performance.now();
+  records.push({lv:minMoves-1,p:pnum,min:minMoves,moves,plan:tFirst?tFirst-tShow:null,total:now-tShow,restarts,breaks,result});
+  const tb=$("logBody");tb.innerHTML=records.map(r=>`<tr><td>${r.lv}</td><td>${r.p}</td><td>${r.min}</td><td>${r.moves}</td><td>${r.result==="Pulou"?"–":Math.max(0,r.moves-r.min)}</td><td>${r.plan==null?"–":fmt(r.plan)}</td><td>${fmt(r.total)}</td><td>${r.restarts}</td><td>${r.breaks}</td><td>${r.result}</td></tr>`).join("");
+  $("logEmpty").hidden=true}
+function solved(){
+  finished=true;const extra=moves-minMoves, n=extra===0?3:extra<=2?2:1;
+  record(n===3?"Mínimo":`+${extra}`);
+  $("stars").innerHTML=[0,1,2].map(k=>`<span class="${k<n?"":"off"}">★</span>`).join("");
+  $("winTitle").textContent=n===3?"Rugido de campeão!":n===2?"Muito bem, explorador!":"Os dinos chegaram!";
+  $("winText").textContent=n===3?`Você usou só ${moves} movimentos.`:`Você usou ${moves} movimentos. Dá para fazer com ${minMoves}. Quer tentar o próximo?`;
+  $("next").textContent=pnum<3?"Próximo desafio":(minMoves<5?"Subir de nível":"Jogar de novo");
+  $("win").hidden=false;$("next").focus()}
+function load(fresh){
+  if(fresh){[start,goal]=makeProblem(minMoves);restarts=0;breaks=0;tShow=performance.now();tFirst=0}
+  state=clone(start);held=-1;moves=0;finished=false;$("win").hidden=true;msg("");
+  $("goalText").textContent=`Consiga em ${minMoves} movimentos`;$("pnum").textContent=pnum;
+  const pause=$("optThink").checked&&fresh;$("think").hidden=!pause;playing=!pause;
+  drawMini();drawBoard()}
+function setLevel(m){minMoves=m;pnum=1;[...$("levels").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m===m));load(true)}
+
+$("levels").onclick=e=>{const b=e.target.closest("button");if(b)setLevel(+b.dataset.m)};
+$("ready").onclick=()=>{tFirst=performance.now();$("think").hidden=true;playing=true;msg("Agora mostre o seu plano para os dinos!")};
+$("restart").onclick=()=>{if(finished)return;restarts++;const t=tFirst;load(false);tFirst=t;playing=true;$("think").hidden=true};
+$("skip").onclick=()=>{if(!finished)record("Pulou");advance()};
+$("next").onclick=advance;
+function advance(){if(pnum<3){pnum++;load(true)}else if(minMoves<5)setLevel(minMoves+1);else setLevel(2)}
+$("optDots").onchange=drawBoard;
+$("optThink").onchange=()=>{if(!$("optThink").checked&&!playing){$("think").hidden=true;playing=true}};
+$("cast").innerHTML=COLORS.map(c=>`<span><span class="mball">${DINO[c]}</span>${NAMES[c].split(" ")[0]}</span>`).join("");
+load(true);
+</script>
+
+</body>
+</html>
